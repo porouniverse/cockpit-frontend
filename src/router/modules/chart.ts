@@ -22,8 +22,7 @@ const chart: MenuModule = {
       meta: {
         title: "echarts图表",
       },
-      component: () =>
-        import(/* webpackChunkName: "echarts" */ "@/views/chart/echarts.vue"),
+      component: () => import("@/views/chart/echarts.vue"),
     },
   ],
 };
