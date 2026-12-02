@@ -1,6 +1,7 @@
 import { MenuModule } from '@/types/menu';
 
 const components: MenuModule = {
+    enabled: true,
     order: 2,
     title: '组件',
     icon: 'Calendar',

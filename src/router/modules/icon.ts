@@ -1,6 +1,7 @@
 import { MenuModule } from '@/types/menu';
 
 const icon: MenuModule = {
+    enabled: true,
     order: 5,
     icon: 'Guide',
     routes: [

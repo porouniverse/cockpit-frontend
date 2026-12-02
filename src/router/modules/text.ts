@@ -1,6 +1,7 @@
 import { MenuModule } from "@/types/menu";
 
 const TextCallNode: MenuModule = {
+  enabled: false,
   order: 8,
   title: "测试",
   icon: "PieChart",

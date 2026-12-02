@@ -10,6 +10,13 @@ import standalone from './standalone';
 const moduleFiles = import.meta.glob<{ default: MenuModule }>('./modules/*.ts', { eager: true });
 const menuModules: MenuModule[] = Object.values(moduleFiles)
     .map((mod) => mod.default)
+    // 只有 enabled: true 且配置了路由的模块才注册，避免未完成的文件导致白屏
+    .filter(
+        (mod): mod is MenuModule =>
+            mod?.enabled === true &&
+            Array.isArray(mod.routes) &&
+            mod.routes.length > 0,
+    )
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 // 由模块自动生成侧边栏菜单，供 main.ts 初始化菜单 store

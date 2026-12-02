@@ -1,6 +1,7 @@
 import { MenuModule } from '@/types/menu';
 
 const system: MenuModule = {
+    enabled: true,
     order: 1,
     title: '系统管理',
     icon: 'HomeFilled',

@@ -1,6 +1,7 @@
 import { MenuModule } from '@/types/menu';
 
 const table: MenuModule = {
+    enabled: true,
     order: 3,
     title: '表格',
     icon: 'Calendar',

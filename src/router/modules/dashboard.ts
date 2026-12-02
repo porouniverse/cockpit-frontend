@@ -1,6 +1,7 @@
 import { MenuModule } from '@/types/menu';
 
 const dashboard: MenuModule = {
+    enabled: true,
     order: 0,
     icon: 'Odometer',
     routes: [

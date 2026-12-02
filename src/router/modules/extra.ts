@@ -1,6 +1,7 @@
 import { MenuModule } from '@/types/menu';
 
 const extra: MenuModule = {
+    enabled: true,
     order: 7,
     title: '附加页面',
     icon: 'DocumentAdd',
