@@ -1,28 +1,37 @@
-import { createApp } from 'vue';
-import { createPinia } from 'pinia';
-import * as ElementPlusIconsVue from '@element-plus/icons-vue';
-import App from './App.vue';
-import router from './router';
-import { usePermissStore } from './store/permiss';
-import 'element-plus/dist/index.css';
-import './assets/css/icon.css';
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import * as ElementPlusIconsVue from "@element-plus/icons-vue";
+import autofit from "autofit.js";
+import App from "./App.vue";
+import router, { localMenus } from "./router";
+import { useMenuStore } from "./store/menu";
+import "element-plus/dist/index.css";
+import "./assets/css/icon.css";
 
 const app = createApp(App);
-app.use(createPinia());
+const pinia = createPinia();
+app.use(pinia);
+
+// 初始化侧边栏菜单（后续可替换为接口数据）
+useMenuStore(pinia).initMenus(localMenus);
+
 app.use(router);
 
 // 注册elementplus图标
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
-    app.component(key, component);
+  app.component(key, component);
 }
-// 自定义权限指令
-const permiss = usePermissStore();
-app.directive('permiss', {
-    mounted(el, binding) {
-        if (binding.value && !permiss.key.includes(String(binding.value))) {
-            el['hidden'] = true;
-        }
-    },
-});
 
-app.mount('#app');
+app.mount("#app");
+
+// 大屏自适应：以 1920x1080 设计稿等比缩放整个应用
+autofit.init(
+  {
+    el: "#app",
+    dw: 1920,
+    dh: 1080,
+    resize: true,
+    transition: 0.3,
+  },
+  false,
+);

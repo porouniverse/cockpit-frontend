@@ -1,0 +1,18 @@
+import { MenuModule } from '@/types/menu';
+
+const theme: MenuModule = {
+    order: 6,
+    icon: 'Brush',
+    routes: [
+        {
+            path: '/theme',
+            name: 'theme',
+            meta: {
+                title: '主题设置',
+            },
+            component: () => import(/* webpackChunkName: "theme" */ '../../views/pages/theme.vue'),
+        },
+    ],
+};
+
+export default theme;

@@ -415,6 +415,11 @@
   "resolved" "https://registry.npmmirror.com/asynckit/-/asynckit-0.4.0.tgz"
   "version" "0.4.0"
 
+"autofit.js@^3.2.8":
+  "integrity" "sha512-albZNwDIXvcRneEDyZLW3uAIOH0cUQG/TnCGQ7jpfnL0gPn/+1ZNVRuEz3ZuzZvVkQ4HQRplGHjUeMRtPNxjLQ=="
+  "resolved" "https://registry.npmjs.org/autofit.js/-/autofit.js-3.2.8.tgz"
+  "version" "3.2.8"
+
 "axios@^1.6.3":
   "integrity" "sha512-v/ZHtJDU39mDpyBoFVkETcd/uNdxrWRrg3bKpOKzXFA6Bvqopts6ALSMU3y6ijYxbw2B+wPrIv46egTzJXCLGQ=="
   "resolved" "https://registry.npmmirror.com/axios/-/axios-1.6.8.tgz"

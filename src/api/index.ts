@@ -13,10 +13,3 @@ export const fetchUserData = () => {
         method: 'get'
     });
 };
-
-export const fetchRoleData = () => {
-    return request({
-        url: './mock/role.json',
-        method: 'get'
-    });
-};

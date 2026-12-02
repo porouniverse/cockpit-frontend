@@ -4,9 +4,25 @@
             <template #header>
                 <div class="content-title">系统主题</div>
             </template>
-            <div class="theme-list mgb20">
-                <div class="theme-item" @click="setSystemTheme(item)" v-for="item in system"
-                    :style="{ backgroundColor: item.color, color: '#fff' }">{{ item.name }}
+            <div class="preset-list">
+                <div
+                    v-for="item in presets"
+                    :key="item.name"
+                    class="theme-item preset-item"
+                    :class="{ active: currentPreset === item.name }"
+                    @click="setSystemTheme(item)"
+                >
+                    <div class="preset-preview">
+                        <div class="preset-preview-header" :style="{ backgroundColor: item.headerBg }"></div>
+                        <div class="preset-preview-body">
+                            <div class="preset-preview-sidebar" :style="{ backgroundColor: item.sidebarBg }"></div>
+                            <div class="preset-preview-content">
+                                <span class="preset-dot" :style="{ backgroundColor: item.primary }"></span>
+                                <span class="preset-dot" :style="{ backgroundColor: item.primary }"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="preset-name">{{ item.name }}</div>
                 </div>
             </div>
             <div class="flex-center">
@@ -87,7 +103,7 @@
 <script setup lang="ts">
 import { useSidebarStore } from '@/store/sidebar';
 import { useThemeStore } from '@/store/theme'
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 const themeStore = useThemeStore();
 const sidebar = useSidebarStore();
 
@@ -144,44 +160,104 @@ const resetSidebar = () => {
     localStorage.removeItem('sidebar-text-color')
     location.reload()
 }
-const system = [
+interface ThemePreset {
+    name: string;
+    primary: string;
+    headerBg: string;
+    headerText: string;
+    sidebarBg: string;
+    sidebarText: string;
+}
+
+const presets: ThemePreset[] = [
     {
         name: '默认',
-        color: '#242f42'
+        primary: '#409eff',
+        headerBg: '#242f42',
+        headerText: '#ffffff',
+        sidebarBg: '#324157',
+        sidebarText: '#bfcbd9'
     },
     {
-        name: '健康',
-        color: '#1ABC9C'
+        name: '科技风',
+        primary: '#0ea5e9',
+        headerBg: '#0a1628',
+        headerText: '#e6f7ff',
+        sidebarBg: '#0d1f33',
+        sidebarText: '#9db8d2'
     },
     {
-        name: '优雅',
-        color: '#722ed1'
+        name: '暗黑金',
+        primary: '#f0b429',
+        headerBg: '#111111',
+        headerText: '#f5f5f5',
+        sidebarBg: '#1b1b1b',
+        sidebarText: '#cfcfcf'
     },
     {
-        name: '热情',
-        color: '#f44336'
+        name: '商务蓝',
+        primary: '#2563eb',
+        headerBg: '#1e3a8a',
+        headerText: '#ffffff',
+        sidebarBg: '#1e40af',
+        sidebarText: '#dbeafe'
     },
     {
-        name: '宁静',
-        color: '#00bcd4'
+        name: '中国红',
+        primary: '#e53935',
+        headerBg: '#7f1d1d',
+        headerText: '#ffffff',
+        sidebarBg: '#991b1b',
+        sidebarText: '#fee2e2'
+    },
+    {
+        name: '清新绿',
+        primary: '#10b981',
+        headerBg: '#065f46',
+        headerText: '#ffffff',
+        sidebarBg: '#0f766e',
+        sidebarText: '#d1fae5'
+    },
+    {
+        name: '优雅紫',
+        primary: '#8b5cf6',
+        headerBg: '#3b0764',
+        headerText: '#ffffff',
+        sidebarBg: '#4c1d95',
+        sidebarText: '#ede9fe'
+    },
+    {
+        name: '莫兰迪',
+        primary: '#8d99ae',
+        headerBg: '#2b2d42',
+        headerText: '#edf2f4',
+        sidebarBg: '#3d405b',
+        sidebarText: '#edf2f4'
     }
-]
-const setSystemTheme = (data: any) => {
-    if (data.name === '默认') {
-        resetSystemTheme()
-    } else {
-        themeStore.setHeaderBgColor(data.color)
-        themeStore.setHeaderTextColor('#fff')
-        sidebar.setBgColor('#fff')
-        sidebar.setTextColor('#5b6e88')
-        themeStore.setPropertyColor(data.color, 'primary')
-    }
-}
+];
+
+const currentPreset = ref(localStorage.getItem('system-preset') || '默认');
+
+const setSystemTheme = (data: ThemePreset) => {
+    themeStore.setPropertyColor(data.primary, 'primary');
+    themeStore.setHeaderBgColor(data.headerBg);
+    themeStore.setHeaderTextColor(data.headerText);
+    sidebar.setBgColor(data.sidebarBg);
+    sidebar.setTextColor(data.sidebarText);
+    // 同步各颜色选择器的展示值
+    color.headerBgColor = data.headerBg;
+    color.headerTextColor = data.headerText;
+    sidebarColor.bgColor = data.sidebarBg;
+    sidebarColor.textColor = data.sidebarText;
+    currentPreset.value = data.name;
+    localStorage.setItem('system-preset', data.name);
+};
 const resetSystemTheme = () => {
+    localStorage.removeItem('system-preset');
     resetTheme();
     resetHeader();
     resetSidebar();
-}
+};
 </script>
 
 <style scoped>
@@ -201,5 +277,72 @@ const resetSystemTheme = () => {
 .theme-color {
     color: #787878;
     margin: 20px 0;
+}
+
+.preset-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.preset-item {
+    width: 132px;
+    margin-right: 0;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.preset-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.preset-item.active {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 0 0 2px var(--el-color-primary-light-7);
+}
+
+.preset-preview {
+    height: 78px;
+    display: flex;
+    flex-direction: column;
+}
+
+.preset-preview-header {
+    height: 20px;
+}
+
+.preset-preview-body {
+    flex: 1;
+    display: flex;
+}
+
+.preset-preview-sidebar {
+    width: 34px;
+}
+
+.preset-preview-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #eef0fc;
+}
+
+.preset-dot {
+    width: 16px;
+    height: 6px;
+    border-radius: 3px;
+}
+
+.preset-name {
+    padding: 8px 0;
+    font-size: 13px;
+    color: #606266;
+    text-align: center;
 }
 </style>
