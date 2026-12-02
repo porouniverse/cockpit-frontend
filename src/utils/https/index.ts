@@ -1,4 +1,10 @@
-import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
+import axios, {
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+  AxiosError,
+} from "axios";
+import { ElMessage } from "element-plus";
 import { BASE_URL } from "@/config";
 
 // 请求基础配置
@@ -22,13 +28,73 @@ service.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error),
+  (error) => {
+    console.error("[request error]", error);
+    return Promise.reject(error);
+  },
 );
 
-// 响应拦截：直接返回后端数据；如需校验 code 可在此处理
+// 响应拦截：统一处理业务 code、HTTP 状态码、错误提示
 service.interceptors.response.use(
-  (response) => response.data,
-  (error) => Promise.reject(error),
+  (response: AxiosResponse) => {
+    console.log("response  ----->  ", response);
+    const res = response.data;
+
+    // 如果后端返回的不是标准 JSON（比如文件流），直接返回
+    if (res instanceof Blob || res instanceof ArrayBuffer) {
+      return res;
+    }
+
+    // 业务约定：code === 200 表示成功
+    if (res.code && res.code !== 200) {
+      ElMessage.error(res.msg || "请求失败");
+
+      // 401：未授权，跳转登录
+      if (res.code === 401) {
+        localStorage.removeItem("vuems_name");
+        window.location.href = "/#/login";
+      }
+      return Promise.reject(new Error(res.msg || "Error"));
+    }
+
+    return res;
+  },
+  (error: AxiosError) => {
+    console.error("[response error]", error);
+
+    const status = error.response?.status;
+    let message = "网络异常，请稍后重试";
+
+    switch (status) {
+      case 401:
+        message = "登录已过期，请重新登录";
+        localStorage.removeItem("vuems_name");
+        window.location.href = "/#/login";
+        break;
+      case 403:
+        message = "没有权限访问";
+        break;
+      case 404:
+        message = "请求的资源不存在";
+        break;
+      case 500:
+        message = "服务器内部错误";
+        break;
+      case 502:
+        message = "网关错误";
+        break;
+      case 503:
+        message = "服务不可用";
+        break;
+      default:
+        if (error.message.includes("timeout")) {
+          message = "请求超时，请检查网络";
+        }
+    }
+
+    ElMessage.error(message);
+    return Promise.reject(error);
+  },
 );
 
 // 封装后的 https 对象：支持 https.get(url, params, config) / https.post(url, data, config)

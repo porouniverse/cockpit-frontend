@@ -126,8 +126,7 @@ import avatar from "@/assets/img/img.jpg";
 import TabsComp from "../element/tabs.vue";
 import { fetchRealtimeData, fetchdppmUpData } from "@/api/text";
 import { cloneDeep } from "lodash-es";
-import dayjs from "dayjs";
-
+import dayjs from "@/utils/dayjs";
 const name = localStorage.getItem("vuems_name");
 const form = reactive({
   new1: "",
@@ -186,6 +185,7 @@ const getlist = async () => {
     pageSize: -1,
   };
   const res = await fetchRealtimeData(params);
+  console.log("res  ----->  ", res);
 };
 const getdppmUpData = async () => {
   const data = {};
