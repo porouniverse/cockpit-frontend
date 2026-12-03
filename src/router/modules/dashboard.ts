@@ -3,6 +3,7 @@ import { MenuModule } from '@/types/menu';
 const dashboard: MenuModule = {
     enabled: true,
     order: 0,
+    type: 'menu',
     icon: 'Odometer',
     routes: [
         {
@@ -10,6 +11,7 @@ const dashboard: MenuModule = {
             name: 'dashboard',
             meta: {
                 title: '系统首页',
+                type: 'menu',
             },
             component: () => import(/* webpackChunkName: "dashboard" */ '../../views/dashboard.vue'),
         },

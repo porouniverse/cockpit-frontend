@@ -8,45 +8,11 @@
       :text-color="sidebar.textColor"
       router
     >
-      <template v-for="item in menu.list">
-        <template v-if="item.children">
-          <el-sub-menu :index="item.index" :key="item.index">
-            <template #title>
-              <el-icon>
-                <component :is="item.icon"></component>
-              </el-icon>
-              <span>{{ item.title }}</span>
-            </template>
-            <template v-for="subItem in item.children">
-              <el-sub-menu
-                v-if="subItem.children"
-                :index="subItem.index"
-                :key="subItem.index"
-              >
-                <template #title>{{ subItem.title }}</template>
-                <el-menu-item
-                  v-for="(threeItem, i) in subItem.children"
-                  :key="i"
-                  :index="threeItem.index"
-                >
-                  {{ threeItem.title }}
-                </el-menu-item>
-              </el-sub-menu>
-              <el-menu-item v-else :index="subItem.index">
-                {{ subItem.title }}
-              </el-menu-item>
-            </template>
-          </el-sub-menu>
-        </template>
-        <template v-else>
-          <el-menu-item :index="item.index" :key="item.index">
-            <el-icon>
-              <component :is="item.icon"></component>
-            </el-icon>
-            <template #title>{{ item.title }}</template>
-          </el-menu-item>
-        </template>
-      </template>
+      <sidebar-item
+        v-for="item in menu.list"
+        :key="item.index"
+        :item="item"
+      ></sidebar-item>
     </el-menu>
   </div>
 </template>
@@ -56,6 +22,7 @@ import { computed } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useMenuStore } from "../store/menu";
 import { useRoute } from "vue-router";
+import SidebarItem from "./sidebar-item.vue";
 
 const route = useRoute();
 const onRoutes = computed(() => {

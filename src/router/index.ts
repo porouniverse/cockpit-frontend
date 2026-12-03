@@ -18,16 +18,22 @@ const moduleFiles = import.meta.glob<{ default: MenuModule }>(
   "./modules/*.ts",
   { eager: true },
 );
+// 目录可以嵌套，任意一层配置了路由就算有效
+const hasRoutes = (mod: MenuModule): boolean =>
+  (mod.routes?.length ?? 0) > 0 || (mod.children ?? []).some(hasRoutes);
+
 const menuModules: MenuModule[] = Object.values(moduleFiles)
   .map((mod) => mod.default)
-  // 只有 enabled: true 且配置了路由的模块才注册，避免未完成的文件导致白屏
-  .filter(
-    (mod): mod is MenuModule =>
-      mod?.enabled === true &&
-      Array.isArray(mod.routes) &&
-      mod.routes.length > 0,
-  )
+  // 只有 enabled: true 且（任一层）配置了路由的模块才注册，避免未完成的文件导致白屏
+  .filter((mod): mod is MenuModule => mod?.enabled === true && hasRoutes(mod))
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+// 递归摊平嵌套目录下的所有页面路由
+const collectRoutes = (mods: MenuModule[]): RouteRecordRaw[] =>
+  mods.flatMap((mod) => [
+    ...(mod.routes ?? []),
+    ...collectRoutes(mod.children ?? []),
+  ]);
 
 // 由模块自动生成侧边栏菜单，供 main.ts 初始化菜单 store
 export const localMenus = buildMenus(menuModules);
@@ -41,7 +47,7 @@ const routes: RouteRecordRaw[] = [
     path: "/",
     name: "Home",
     component: Home,
-    children: menuModules.flatMap((mod) => mod.routes),
+    children: collectRoutes(menuModules),
   },
   ...standalone,
   { path: "/:path(.*)", redirect: "/404" },

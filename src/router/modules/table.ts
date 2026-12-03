@@ -3,6 +3,7 @@ import { MenuModule } from '@/types/menu';
 const table: MenuModule = {
     enabled: true,
     order: 3,
+    type: 'directory',
     title: '表格',
     icon: 'Calendar',
     index: 'table',
@@ -12,6 +13,7 @@ const table: MenuModule = {
             name: 'basetable',
             meta: {
                 title: '基础表格',
+                type: 'menu',
             },
             component: () => import(/* webpackChunkName: "table" */ '../../views/table/basetable.vue'),
         },
@@ -20,6 +22,7 @@ const table: MenuModule = {
             name: 'table-editor',
             meta: {
                 title: '可编辑表格',
+                type: 'menu',
             },
             component: () => import(/* webpackChunkName: "table-editor" */ '../../views/table/table-editor.vue'),
         },
@@ -28,6 +31,7 @@ const table: MenuModule = {
             name: 'import',
             meta: {
                 title: '导入Excel',
+                type: 'menu',
             },
             component: () => import(/* webpackChunkName: "import" */ '../../views/table/import.vue'),
         },
@@ -36,6 +40,7 @@ const table: MenuModule = {
             name: 'export',
             meta: {
                 title: '导出Excel',
+                type: 'menu',
             },
             component: () => import(/* webpackChunkName: "export" */ '../../views/table/export.vue'),
         },

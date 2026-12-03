@@ -3,6 +3,7 @@ import { MenuModule } from '@/types/menu';
 const theme: MenuModule = {
     enabled: true,
     order: 6,
+    type: 'menu',
     icon: 'Brush',
     routes: [
         {
@@ -10,6 +11,7 @@ const theme: MenuModule = {
             name: 'theme',
             meta: {
                 title: '主题设置',
+                type: 'menu',
             },
             component: () => import(/* webpackChunkName: "theme" */ '../../views/pages/theme.vue'),
         },

@@ -35,8 +35,8 @@ const boot = async () => {
   autofit.init(
     {
       el: "#app",
-      dw: 1600,
-      dh: 900,
+      dw: 2000,
+      dh: 1000,
       resize: true,
       transition: 0.3,
     },

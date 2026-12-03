@@ -40,7 +40,7 @@ const collectPaths = (menus: MenuItem[]): string[] =>
 
 export const useMenuStore = defineStore("menu", {
   state: () => ({
-    list: [] as MenuItem[],
+    list: [] as MenuItem[], //接口可见的权限
     source: [] as MenuItem[], // 本地全量菜单
   }),
   getters: {
