@@ -64,7 +64,6 @@ const onRoutes = computed(() => {
 
 const sidebar = useSidebarStore();
 const menu = useMenuStore();
-console.log(" menu ----->  ", menu.list);
 </script>
 
 <style scoped>

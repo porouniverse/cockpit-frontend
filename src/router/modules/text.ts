@@ -1,33 +1,29 @@
 import { MenuModule } from "@/types/menu";
 
-const TextCallNode: MenuModule = {
-  enabled: false,
+const text: MenuModule = {
+  enabled: true,
   order: 8,
   title: "测试",
   icon: "PieChart",
-  index: "TextCallNode",
+  index: "text",
   routes: [
     {
-      path: "/schart",
-      name: "schart",
+      path: "/aa",
+      name: "aa",
       meta: {
-        title: "schart图表",
+        title: "aa图表",
       },
-      component: () =>
-        import(/* webpackChunkName: "schart" */ "../../views/chart/schart.vue"),
+      component: () => import("@/views/text/a.vue"),
     },
     {
-      path: "/echarts",
-      name: "echarts",
+      path: "/bb",
+      name: "bb",
       meta: {
-        title: "echarts图表",
+        title: "bb图表",
       },
-      component: () =>
-        import(
-          /* webpackChunkName: "echarts" */ "../../views/chart/echarts.vue"
-        ),
+      component: () => import("@/views/text/b.vue"),
     },
   ],
 };
 
-export default TextCallNode;
+export default text;

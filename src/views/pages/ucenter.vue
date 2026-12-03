@@ -115,6 +115,7 @@
       </el-card>
     </div>
     <el-button type="primary" @click="onSubmitobj">保存</el-button>
+    <img :src="getDynamicImage('/assets/img/img.jpg')" alt="动态图片" />
   </div>
 </template>
 
@@ -128,6 +129,7 @@ import { fetchRealtimeData, fetchdppmUpData } from "@/api/text";
 import { cloneDeep } from "lodash-es";
 import dayjs from "@/utils/dayjs";
 const name = localStorage.getItem("vuems_name");
+import { getDynamicImage } from "@/utils/getreturnimg";
 const form = reactive({
   new1: "",
   new: "",
