@@ -94,22 +94,12 @@
     "estree-walker" "^2.0.2"
     "picomatch" "^2.3.1"
 
-"@rollup/rollup-win32-x64-gnu@4.69.3":
-  "integrity" "sha512-IpRuzCYcIfSNxcqHertICkJ7JSHM74TeN5lGleOE1jGK9dPphyIB2EfFud/8oZRrt3CVd3z10UIRzLJQflnVcg=="
-  "resolved" "https://registry.npmmirror.com/@rollup/rollup-win32-x64-gnu/-/rollup-win32-x64-gnu-4.69.3.tgz"
-  "version" "4.69.3"
-
-"@rollup/rollup-win32-x64-msvc@4.69.3":
-  "integrity" "sha512-dyv+ETPjCDTn03T5ZAnk+OvB+4+yg1onKgTb7jjv9LQ8KEwcvUkZmIPtNTdreULsKX0Amaod6C2W1iSFseTiwQ=="
-  "resolved" "https://registry.npmmirror.com/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.69.3.tgz"
-  "version" "4.69.3"
-
 "@transloadit/prettier-bytes@0.0.7":
   "integrity" "sha512-VeJbUb0wEKbcwaSlj5n+LscBl9IPgLPkHVGBkh00cztv6X4L/TJXK58LzFuBKX7/GAfiGhIwH67YTLTlzvIzBA=="
   "resolved" "https://registry.npmmirror.com/@transloadit/prettier-bytes/-/prettier-bytes-0.0.7.tgz"
   "version" "0.0.7"
 
-"@types/estree@^1.0.0", "@types/estree@^1.0.10":
+"@types/estree@^1.0.0":
   "integrity" "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg=="
   "resolved" "https://registry.npmmirror.com/@types/estree/-/estree-1.0.11.tgz"
   "version" "1.0.11"
@@ -179,10 +169,10 @@
     "@uppy/utils" "^4.1.2"
     "nanoid" "^3.1.25"
 
-"@vitejs/plugin-vue@^3.0.0":
-  "integrity" "sha512-E0tnaL4fr+qkdCNxJ+Xd0yM31UwMkQje76fsDVBBUCoGOUPexu2VDUYHL8P4CwV+zMvWw6nlRw19OnRKmYAJpw=="
-  "resolved" "https://registry.npmmirror.com/@vitejs/plugin-vue/-/plugin-vue-3.2.0.tgz"
-  "version" "3.2.0"
+"@vitejs/plugin-vue@^4.6.2":
+  "integrity" "sha512-kqf7SGFoG+80aZG6Pf+gsZIVvGSCKE98JbiWqcCV9cThtg91Jav0yvYFC9Zb+jKetNGF6ZKeoaxgZfND21fWKw=="
+  "resolved" "https://registry.npmjs.org/@vitejs/plugin-vue/-/plugin-vue-4.6.2.tgz"
+  "version" "4.6.2"
 
 "@volar/code-gen@0.38.9":
   "integrity" "sha512-n6LClucfA+37rQeskvh9vDoZV1VvCVNy++MAPKj2dT4FT+Fbmty/SDQqnsEBtdEe6E3OQctFvA/IcKsx3Mns0A=="
@@ -1094,41 +1084,6 @@
   "resolved" "https://registry.npmmirror.com/reusify/-/reusify-1.0.4.tgz"
   "version" "1.0.4"
 
-"rollup@^1.20.0||^2.0.0||^3.0.0||^4.0.0":
-  "integrity" "sha512-IvHhlznYBMqePMsPb0Z5QLJIweHo4L6gQb5XC1cfmRDMNLfnx3bCLzcepRQFjVi5jXer4areo5CjcqSvab5ftA=="
-  "resolved" "https://registry.npmmirror.com/rollup/-/rollup-4.69.3.tgz"
-  "version" "4.69.3"
-  dependencies:
-    "@types/estree" "^1.0.10"
-  optionalDependencies:
-    "@rollup/rollup-android-arm-eabi" "4.69.3"
-    "@rollup/rollup-android-arm64" "4.69.3"
-    "@rollup/rollup-android-x64" "4.69.3"
-    "@rollup/rollup-darwin-arm64" "4.69.3"
-    "@rollup/rollup-darwin-x64" "4.69.3"
-    "@rollup/rollup-freebsd-arm64" "4.69.3"
-    "@rollup/rollup-freebsd-x64" "4.69.3"
-    "@rollup/rollup-linux-arm-gnueabihf" "4.69.3"
-    "@rollup/rollup-linux-arm-musleabihf" "4.69.3"
-    "@rollup/rollup-linux-arm64-gnu" "4.69.3"
-    "@rollup/rollup-linux-arm64-musl" "4.69.3"
-    "@rollup/rollup-linux-loong64-gnu" "4.69.3"
-    "@rollup/rollup-linux-loong64-musl" "4.69.3"
-    "@rollup/rollup-linux-ppc64-gnu" "4.69.3"
-    "@rollup/rollup-linux-ppc64-musl" "4.69.3"
-    "@rollup/rollup-linux-riscv64-gnu" "4.69.3"
-    "@rollup/rollup-linux-riscv64-musl" "4.69.3"
-    "@rollup/rollup-linux-s390x-gnu" "4.69.3"
-    "@rollup/rollup-linux-x64-gnu" "4.69.3"
-    "@rollup/rollup-linux-x64-musl" "4.69.3"
-    "@rollup/rollup-openbsd-x64" "4.69.3"
-    "@rollup/rollup-openharmony-arm64" "4.69.3"
-    "@rollup/rollup-win32-arm64-msvc" "4.69.3"
-    "@rollup/rollup-win32-ia32-msvc" "4.69.3"
-    "@rollup/rollup-win32-x64-gnu" "4.69.3"
-    "@rollup/rollup-win32-x64-msvc" "4.69.3"
-    "fsevents" "~2.3.2"
-
 "rollup@^3.27.1":
   "integrity" "sha512-kQvGasUgN+AlWGliFn2POSajRQEsULVYFGTvOZmK06d7vCD+YhZztt70kGk3qaeAXeWYL5eO7zx+rAubBc55eA=="
   "resolved" "https://registry.npmmirror.com/rollup/-/rollup-3.30.0.tgz"
@@ -1310,7 +1265,7 @@
     "@vue/compiler-sfc" "^3.2.29"
     "magic-string" "^0.25.7"
 
-"vite@^3.0.0", "vite@>=2.0.0", "vite@4.5.14":
+"vite@^4.0.0 || ^5.0.0", "vite@>=2.0.0", "vite@4.5.14":
   "integrity" "sha512-+v57oAaoYNnO3hIu5Z/tJRZjq5aHM2zDve9YZ8HngVHbhk66RStobhb1sqPMIPEleV6cNKYK4eGrAbE9Ulbl2g=="
   "resolved" "https://registry.npmmirror.com/vite/-/vite-4.5.14.tgz"
   "version" "4.5.14"
