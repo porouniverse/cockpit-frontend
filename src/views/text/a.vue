@@ -3,6 +3,7 @@ import * as echarts from "echarts";
 import { ref, shallowRef, onMounted } from "vue";
 import { chart } from "./mixin/chart";
 import { useChartResize } from "@/utils/useChartResize";
+import FacDiv from "@/components/fac-div.vue";
 
 const chartRef1 = ref<HTMLDivElement | null>(null);
 // 第三方实例用 shallowRef，避免被 Vue 深度代理
@@ -28,10 +29,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div style="display: flex">
-    <div ref="chartRef1" class="charts"></div>
-    <div ref="chartRef2" class="charts"></div>
-  </div>
+  <fac-div>
+    <div style="display: flex">
+      <div ref="chartRef1" class="charts"></div>
+      <div ref="chartRef2" class="charts"></div>
+    </div>
+  </fac-div>
 </template>
 <style scoped>
 .charts {

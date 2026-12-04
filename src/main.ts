@@ -30,7 +30,6 @@ const boot = async () => {
   }
 
   app.mount("#app");
-
   // 大屏自适应：以 1920x1080 设计稿等比缩放整个应用
   autofit.init(
     {
