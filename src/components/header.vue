@@ -2,7 +2,9 @@
   <div class="header">
     <!-- 折叠按钮 -->
     <div class="header-left">
-      <img class="logo" src="../assets/img/logo.svg" alt="" />
+      <div class="brand">
+        <img class="logo" src="../assets/img/logo.svg" alt="" />
+      </div>
       <div class="web-title">Fac驾驶舱</div>
       <div class="collapse-btn" @click="collapseChage">
         <el-icon v-if="sidebar.collapse">
@@ -114,6 +116,7 @@ onBeforeUnmount(() => {
 </script>
 <style scoped>
 .header {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -121,39 +124,84 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 70px;
   color: var(--header-text-color);
-  background-color: var(--header-bg-color);
-  border-bottom: 1px solid #ddd;
+  /* 底色：主题头部色向右过渡出一点主色，比纯色更有层次 */
+  background: linear-gradient(
+    90deg,
+    var(--header-bg-color) 0%,
+    color-mix(in srgb, var(--header-bg-color) 82%, var(--el-color-primary))
+      100%
+  );
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* 底部主色光带：两端淡出，作为头部和内容区的分隔线 */
+.header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--el-color-primary) 30%,
+    var(--el-color-primary) 70%,
+    transparent
+  );
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .header-left {
   display: flex;
   align-items: center;
+  gap: 12px;
   padding-left: 20px;
   height: 100%;
 }
 
+/* logo 底座：半透明玻璃块，深浅头部主题都能衬托彩色 logo */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--header-text-color) 10%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--header-text-color) 14%, transparent);
+}
+
 .logo {
-  width: 35px;
+  display: block;
+  width: 24px;
+  height: 24px;
 }
 
 .web-title {
-  margin: 0 40px 0 10px;
-  font-size: 22px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 1px;
 }
 
 .collapse-btn {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100%;
-  padding: 0 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   cursor: pointer;
-  opacity: 0.8;
-  font-size: 22px;
+  opacity: 0.85;
+  font-size: 18px;
+  transition: background 0.2s ease, opacity 0.2s ease;
 }
 
 .collapse-btn:hover {
   opacity: 1;
+  background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
 }
 
 .header-right {
@@ -167,45 +215,66 @@ onBeforeUnmount(() => {
   align-items: center;
 }
 
-.btn-fullscreen {
-  transform: rotate(45deg);
-  margin-right: 5px;
-  font-size: 24px;
-}
-
 .btn-icon {
   position: relative;
-  width: 30px;
-  height: 30px;
-  text-align: center;
-  cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 4px;
+  border-radius: 10px;
   color: var(--header-text-color);
-  margin: 0 5px;
-  font-size: 20px;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.btn-icon:hover {
+  background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
+  transform: translateY(-1px);
+}
+
+/* 未读角标：轻微扩散呼吸动画 */
 .btn-bell-badge {
   position: absolute;
-  right: 4px;
-  top: 0px;
+  right: 6px;
+  top: 6px;
   width: 8px;
   height: 8px;
-  border-radius: 4px;
+  border-radius: 50%;
   background: #f56c6c;
-  color: var(--header-text-color);
+  animation: bell-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes bell-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 108, 108, 0.55);
+  }
+  60%,
+  100% {
+    box-shadow: 0 0 0 7px rgba(245, 108, 108, 0);
+  }
 }
 
 .user-avator {
-  margin: 0 10px 0 20px;
+  margin: 0 10px 0 16px;
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--el-color-primary) 60%, transparent);
 }
 
 .el-dropdown-link {
-  color: var(--header-text-color);
-  cursor: pointer;
   display: flex;
   align-items: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--header-text-color);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.el-dropdown-link:hover {
+  background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
 }
 
 .el-dropdown-menu__item {
