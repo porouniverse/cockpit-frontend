@@ -83,5 +83,7 @@ i {
 :root {
 	--header-bg-color: #242f42;
 	--header-text-color: #fff;
+	--sidebar-bg-color: #324157;
+	--sidebar-text-color: #bfcbd9;
 	--active-color: var(--el-color-primary);
 }

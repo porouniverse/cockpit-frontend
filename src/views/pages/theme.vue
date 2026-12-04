@@ -179,6 +179,14 @@ const presets: ThemePreset[] = [
         sidebarText: '#bfcbd9'
     },
     {
+        name: '简约白',
+        primary: '#409eff',
+        headerBg: '#ffffff',
+        headerText: '#303133',
+        sidebarBg: '#ffffff',
+        sidebarText: '#303133'
+    },
+    {
         name: '科技风',
         primary: '#0ea5e9',
         headerBg: '#0a1628',
