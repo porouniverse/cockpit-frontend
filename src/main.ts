@@ -1,7 +1,7 @@
 import { createApp } from "vue";
 import { createPinia } from "pinia";
 import * as ElementPlusIconsVue from "@element-plus/icons-vue";
-import autofit from "autofit.js";
+import { fitApp } from "./utils/autofit";
 import App from "./App.vue";
 import router, { localMenus } from "./router";
 import { useMenuStore } from "./store/menu";
@@ -30,17 +30,8 @@ const boot = async () => {
   }
 
   app.mount("#app");
-  // 大屏自适应：以 1920x1080 设计稿等比缩放整个应用
-  autofit.init(
-    {
-      el: "#app",
-      dw: 2000,
-      dh: 1000,
-      resize: true,
-      transition: 0.3,
-    },
-    false,
-  );
+  // 大屏自适应：autofit 默认缩放 #app；进入全屏时目标会切换成全屏元素（见 utils/autofit.ts）
+  fitApp();
 };
 
 boot();
