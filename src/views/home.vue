@@ -1,9 +1,15 @@
 <template>
   <div class="wrapper">
     <v-header />
-    <v-sidebar />
-    <div class="content-box" :class="{ 'content-collapse': sidebar.collapse }">
-       <v-tabs></v-tabs>
+    <v-sidebar v-show="layout.sidebarVisible" />
+    <div
+      class="content-box"
+      :class="{
+        'content-collapse': sidebar.collapse && layout.sidebarVisible,
+        'content-full': !layout.sidebarVisible,
+      }"
+    >
+      <v-tabs v-show="layout.tabsVisible"></v-tabs>
       <div class="content">
         <router-view v-slot="{ Component }">
           <transition name="move" mode="out-in">
@@ -18,12 +24,14 @@
 </template>
 <script setup lang="ts">
 import { useSidebarStore } from "@/store/sidebar";
+import { useLayoutStore } from "@/store/layout";
 import { useTabsStore } from "@/store/tabs";
 import vHeader from "@/components/header.vue";
 import vSidebar from "@/components/sidebar.vue";
 import vTabs from "@/components/tabs.vue";
 
 const sidebar = useSidebarStore();
+const layout = useLayoutStore();
 const tabs = useTabsStore();
 </script>
 
@@ -48,7 +56,7 @@ const tabs = useTabsStore();
 .content {
   width: auto;
   height: 100%;
-  padding: 20px;
+  padding: 8px;
   overflow-y: scroll;
   box-sizing: border-box;
 }
@@ -59,5 +67,9 @@ const tabs = useTabsStore();
 
 .content-collapse {
   left: 65px;
+}
+
+.content-full {
+  left: 0;
 }
 </style>

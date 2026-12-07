@@ -108,7 +108,7 @@ const menu = useMenuStore();
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin-right: 10px;
+  /* margin-right: 10px; */
   border-radius: 9px;
   font-size: 15px;
   background: color-mix(in srgb, var(--sidebar-text-color) 10%, transparent);

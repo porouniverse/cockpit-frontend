@@ -6,7 +6,7 @@
         <img class="logo" src="../assets/img/logo.svg" alt="" />
       </div>
       <div class="web-title">Fac驾驶舱</div>
-      <div class="collapse-btn" @click="collapseChage">
+      <div class="collapse-btn" v-show="layout.sidebarVisible" @click="collapseChage">
         <el-icon v-if="sidebar.collapse">
           <Expand />
         </el-icon>
@@ -60,13 +60,43 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
+        <!-- 界面设置 -->
+        <div class="btn-icon" @click="settingsVisible = true">
+          <el-tooltip effect="dark" content="界面设置" placement="bottom">
+            <el-icon :size="20"><Setting /></el-icon>
+          </el-tooltip>
+        </div>
       </div>
     </div>
+    <el-drawer
+      v-model="settingsVisible"
+      title="界面设置"
+      direction="rtl"
+      size="300px"
+      class="settings-drawer"
+    >
+      <div class="setting-section">布局</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-name">左侧菜单</div>
+          <div class="setting-desc">显示或隐藏侧边栏导航</div>
+        </div>
+        <el-switch v-model="layout.sidebarVisible" />
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-name">标签页</div>
+          <div class="setting-desc">显示或隐藏顶部页签</div>
+        </div>
+        <el-switch v-model="layout.tabsVisible" />
+      </div>
+    </el-drawer>
   </div>
 </template>
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import { useSidebarStore } from "../store/sidebar";
+import { useLayoutStore } from "../store/layout";
 import { useRouter } from "vue-router";
 import imgurl from "../assets/img/img.jpg";
 
@@ -74,6 +104,8 @@ const username: string | null = localStorage.getItem("vuems_name");
 const message: number = 2;
 
 const sidebar = useSidebarStore();
+const layout = useLayoutStore();
+const settingsVisible = ref(false);
 // 侧边栏折叠
 const collapseChage = () => {
   sidebar.handleCollapse();
@@ -279,5 +311,32 @@ onBeforeUnmount(() => {
 
 .el-dropdown-menu__item {
   text-align: center;
+}
+
+/* 界面设置抽屉 */
+.setting-section {
+  margin-bottom: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--el-text-color-secondary);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.setting-name {
+  font-size: 14px;
+  color: var(--el-text-color-primary);
+}
+
+.setting-desc {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 </style>
