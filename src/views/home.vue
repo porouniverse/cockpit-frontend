@@ -46,19 +46,27 @@ const tabs = useTabsStore();
   right: 0;
   top: 70px;
   bottom: 0;
-  padding-bottom: 30px;
+  /* padding-bottom: 30px; */
   -webkit-transition: left 0.3s ease-in-out;
   transition: left 0.3s ease-in-out;
-  background: #eef0fc;
+  background: var(--page-bg-color);
   overflow: hidden;
 }
 
 .content {
   width: auto;
   height: 100%;
-  padding: 8px;
+  /* padding: 8px; */
   overflow-y: scroll;
   box-sizing: border-box;
+  color: var(--page-text-color);
+  /* 内容区内的文字默认跟随「字体颜色」设置 */
+  --el-text-color-primary: var(--page-text-color);
+}
+
+/* 内容区卡片跟随「盒子颜色」设置 */
+.content .el-card {
+  --el-card-bg-color: var(--box-bg-color);
 }
 
 .content::-webkit-scrollbar {

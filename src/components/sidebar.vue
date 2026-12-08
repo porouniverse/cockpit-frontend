@@ -4,8 +4,6 @@
       class="sidebar-el-menu"
       :default-active="onRoutes"
       :collapse="sidebar.collapse"
-      :background-color="sidebar.bgColor"
-      :text-color="sidebar.textColor"
       router
     >
       <sidebar-item
@@ -78,6 +76,17 @@ const menu = useMenuStore();
 }
 
 .sidebar-el-menu {
+  /* 不再通过 el-menu 的 background-color / text-color 属性传内联色，
+     全部交给主题变量，日间/夜间切换时自动跟随 */
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--sidebar-text-color);
+  --el-menu-active-color: var(--el-color-primary);
+  --el-menu-hover-bg-color: color-mix(
+    in srgb,
+    var(--sidebar-text-color) 12%,
+    transparent
+  );
+  --el-menu-hover-text-color: var(--el-color-primary);
   min-height: 100%;
   border-right: none;
   background: transparent !important;

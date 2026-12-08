@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import * as echarts from "echarts";
-import { ref, shallowRef, onMounted } from "vue";
+import { ref, shallowRef, onMounted, watch } from "vue";
 import { chart } from "./mixin/chart";
 import { useChartResize } from "@/utils/useChartResize";
+import { useThemeStore } from "@/store/theme"; //日夜切换
 import FacDiv from "@/components/fac-div.vue";
+const themeStore = useThemeStore();
 
 const chartRef1 = ref<HTMLDivElement | null>(null);
 // 第三方实例用 shallowRef，避免被 Vue 深度代理
@@ -13,16 +15,26 @@ const chartInstance2 = shallowRef<echarts.ECharts | null>(null);
 
 const getchartdata = async () => {
   const { option, option2 } = await chart();
-  chartInstance1.value = echarts.init(chartRef1.value);
-  chartInstance1.value.setOption(option);
+  if (!chartInstance1.value) {
+    chartInstance1.value = echarts.init(chartRef1.value);
+  }
+  chartInstance1.value.setOption(option, { notMerge: true });
 
-  chartInstance2.value = echarts.init(chartRef2.value);
-  chartInstance2.value.setOption(option2);
+  if (!chartInstance2.value) {
+    chartInstance2.value = echarts.init(chartRef2.value);
+  }
+  chartInstance2.value.setOption(option2, { notMerge: true });
 };
+
+// 切换日/夜后重新取令牌色并重绘，图表实例不销毁
 
 useChartResize(chartRef1, chartInstance1);
 useChartResize(chartRef2, chartInstance2);
 
+watch(
+  () => themeStore.mode,
+  () => getchartdata(),
+);
 onMounted(() => {
   getchartdata();
 });
@@ -40,5 +52,6 @@ onMounted(() => {
 .charts {
   width: 30%;
   height: 304px;
+  background: var(--cpt-panel-bg);
 }
 </style>

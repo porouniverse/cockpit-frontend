@@ -126,13 +126,14 @@ onBeforeUnmount(() => {
   z-index: 3000;
   padding: 20px;
   overflow: auto;
-  background: #eef0fc;
+  background: var(--page-bg-color);
   box-sizing: border-box;
   min-height: 0;
 }
 
 .fac-div__actions {
-  position: absolute;
+  /* position: absolute; */
+  position: sticky;
   top: 0;
   right: 0;
   left: 0;
@@ -143,9 +144,10 @@ onBeforeUnmount(() => {
   padding: 4px 8px;
   opacity: 0;
   transition: opacity 0.25s ease;
-  background: rgba(255, 255, 255, 0.534);
+  background: color-mix(in srgb, var(--box-bg-color) 72%, transparent);
   backdrop-filter: blur(6px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--page-text-color) 8%, transparent);
 }
 
 /* 鼠标悬停，或用键盘（Tab）聚焦到操作栏内的按钮时才显示。
@@ -160,5 +162,20 @@ onBeforeUnmount(() => {
 /* 全屏时保持可见，避免隐藏后找不到退出按钮 */
 .fac-div--fullscreen .fac-div__actions {
   opacity: 1;
+}
+
+/* 内容区容器：保证 v-loading 能铺满 */
+.fac-div__body {
+  min-height: 100%;
+}
+
+/* loading 图标旋转动画 */
+.fac-loading-spin {
+  animation: fac-spin 1s linear infinite;
+}
+
+@keyframes fac-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 </style>

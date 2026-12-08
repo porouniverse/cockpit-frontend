@@ -7,6 +7,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"> 
   <title>Fac-cockpit-Web</title>
   <link rel="icon" type="image/svg+xml" href="/fac-logo.svg" />
+  <script>
+    // 首屏前恢复暗色，避免刷新时白色闪烁
+    if (localStorage.getItem('theme-mode') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
   <!-- <link rel="stylesheet" href="//at.alicdn.com/t/c/font_830376_92o68tc95je.css"> -->
 </head>
 

@@ -6,7 +6,11 @@
         <img class="logo" src="../assets/img/logo.svg" alt="" />
       </div>
       <div class="web-title">Fac驾驶舱</div>
-      <div class="collapse-btn" v-show="layout.sidebarVisible" @click="collapseChage">
+      <div
+        class="collapse-btn"
+        v-show="layout.sidebarVisible"
+        @click="collapseChage"
+      >
         <el-icon v-if="sidebar.collapse">
           <Expand />
         </el-icon>
@@ -75,7 +79,20 @@
       size="300px"
       class="settings-drawer"
     >
-      <div class="setting-section">布局</div>
+      <div class="setting-section">主题</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-name">主题模式</div>
+          <div class="setting-desc">切换日间 / 夜间主题</div>
+        </div>
+        <el-switch
+          v-model="isDark"
+          inline-prompt
+          active-text="夜"
+          inactive-text="日"
+        />
+      </div>
+      <div class="setting-section setting-section--gap">布局</div>
       <div class="setting-row">
         <div>
           <div class="setting-name">左侧菜单</div>
@@ -94,9 +111,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useLayoutStore } from "../store/layout";
+import { useThemeStore } from "../store/theme";
 import { useRouter } from "vue-router";
 import imgurl from "../assets/img/img.jpg";
 
@@ -105,7 +123,12 @@ const message: number = 2;
 
 const sidebar = useSidebarStore();
 const layout = useLayoutStore();
+const themeStore = useThemeStore();
 const settingsVisible = ref(false);
+const isDark = computed({
+  get: () => themeStore.mode === "dark",
+  set: (value: boolean) => themeStore.setMode(value ? "dark" : "light"),
+});
 // 侧边栏折叠
 const collapseChage = () => {
   sidebar.handleCollapse();
@@ -160,8 +183,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(
     90deg,
     var(--header-bg-color) 0%,
-    color-mix(in srgb, var(--header-bg-color) 82%, var(--el-color-primary))
-      100%
+    color-mix(in srgb, var(--header-bg-color) 82%, var(--el-color-primary)) 100%
   );
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
@@ -228,7 +250,9 @@ onBeforeUnmount(() => {
   cursor: pointer;
   opacity: 0.85;
   font-size: 18px;
-  transition: background 0.2s ease, opacity 0.2s ease;
+  transition:
+    background 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .collapse-btn:hover {
@@ -259,7 +283,9 @@ onBeforeUnmount(() => {
   color: var(--header-text-color);
   font-size: 19px;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-icon:hover {
@@ -319,6 +345,10 @@ onBeforeUnmount(() => {
   font-size: 12px;
   letter-spacing: 1px;
   color: var(--el-text-color-secondary);
+}
+
+.setting-section--gap {
+  margin-top: 24px;
 }
 
 .setting-row {

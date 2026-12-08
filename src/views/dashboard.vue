@@ -56,7 +56,7 @@
               最近一周订单状态，包括订单成交量和订单退货量
             </p>
           </div>
-          <v-chart class="chart" :option="dashOpt1" />
+          <v-chart class="chart" :option="dashChart1" />
         </el-card>
       </el-col>
       <el-col :span="6">
@@ -65,7 +65,7 @@
             <p class="card-header-title">品类分布</p>
             <p class="card-header-desc">最近一个月销售商品的品类情况</p>
           </div>
-          <v-chart class="chart" :option="dashOpt2" />
+          <v-chart class="chart" :option="dashChart2" />
         </el-card>
       </el-col>
     </el-row>
@@ -99,7 +99,7 @@
             <p class="card-header-title">渠道统计</p>
             <p class="card-header-desc">最近一个月的订单来源统计</p>
           </div>
-          <v-chart class="map-chart" :option="mapOptions" />
+          <v-chart class="map-chart" :option="mapChart" />
         </el-card>
       </el-col>
       <el-col :span="7">
@@ -145,6 +145,8 @@ import {
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import VChart from "vue-echarts";
+import { computed } from "vue";
+import { useThemeStore } from "@/store/theme";
 import { dashOpt1, dashOpt2, mapOptions } from "./chart/options";
 import chinaMap from "@/utils/china";
 use([
@@ -160,6 +162,89 @@ use([
   MapChart,
 ]);
 registerMap("china", chinaMap);
+
+const themeStore = useThemeStore();
+
+// 读取主题令牌的当前计算值；依赖 mode，切换日/夜时重新取值
+const palette = computed(() => {
+  const mode = themeStore.mode;
+  const read = (name: string) =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return {
+    dark: mode === "dark",
+    strong: read("--cpt-strong"),
+    muted: read("--cpt-muted"),
+    panel: read("--el-bg-color-overlay") || read("--cpt-panel-bg"),
+    border: read("--cpt-border"),
+  };
+});
+
+const dashChart1 = computed(() => {
+  const p = palette.value;
+  return {
+    ...dashOpt1,
+    textStyle: { color: p.muted },
+    xAxis: {
+      ...dashOpt1.xAxis,
+      axisLabel: { color: p.muted },
+      axisLine: { lineStyle: { color: p.border } },
+    },
+    yAxis: {
+      ...dashOpt1.yAxis,
+      axisLabel: { color: p.muted },
+      splitLine: { lineStyle: { color: p.border } },
+    },
+  };
+});
+
+const dashChart2 = computed(() => {
+  const p = palette.value;
+  return {
+    ...dashOpt2,
+    color: p.dark
+      ? ["#7c9cff", "#2dd4bf", "#ff8a80", "#38bdf8", "#34d399"]
+      : dashOpt2.color,
+    legend: { ...dashOpt2.legend, textStyle: { color: p.muted } },
+    series: dashOpt2.series.map((item) => ({
+      ...item,
+      label: { color: p.muted },
+      itemStyle: { ...item.itemStyle, borderColor: p.panel },
+    })),
+  };
+});
+
+const mapChart = computed(() => {
+  const p = palette.value;
+  return {
+    ...mapOptions,
+    tooltip: {
+      ...mapOptions.tooltip,
+      backgroundColor: p.panel,
+      borderColor: p.border,
+      textStyle: { color: p.strong },
+    },
+    visualMap: {
+      ...mapOptions.visualMap,
+      inRange: {
+        color: p.dark
+          ? ["#17324d", "#3b82f6"]
+          : mapOptions.visualMap.inRange.color,
+      },
+    },
+    geo: {
+      ...mapOptions.geo,
+      itemStyle: {
+        areaColor: p.dark ? "#132033" : "#f3f7fd",
+        borderColor: p.border,
+      },
+      emphasis: {
+        ...mapOptions.geo.emphasis,
+        itemStyle: { areaColor: p.dark ? "#1d3557" : "#dbe9ff" },
+      },
+    },
+  };
+});
+
 const activities = [
   {
     content: "收藏商品",
@@ -240,7 +325,7 @@ const ranks = [
   flex: 1;
   text-align: center;
   font-size: 14px;
-  color: #999;
+  color: var(--el-text-color-secondary);
   padding: 0 20px;
 }
 
@@ -307,7 +392,7 @@ const ranks = [
 
 .card-header-desc {
   font-size: 14px;
-  color: #999;
+  color: var(--el-text-color-secondary);
 }
 
 .timeline-item {
@@ -315,13 +400,13 @@ const ranks = [
   justify-content: space-between;
   align-items: center;
   font-size: 16px;
-  color: #000;
+  color: var(--page-text-color);
 }
 
 .timeline-time,
 .timeline-desc {
   font-size: 12px;
-  color: #787878;
+  color: var(--el-text-color-secondary);
 }
 
 .rank-item {
@@ -334,7 +419,7 @@ const ranks = [
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #f2f2f2;
+  background: var(--el-fill-color-light);
   text-align: center;
   line-height: 40px;
   margin-right: 10px;
@@ -348,13 +433,13 @@ const ranks = [
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #343434;
+  color: var(--page-text-color);
   margin-bottom: 10px;
 }
 
 .rank-item-desc {
   font-size: 14px;
-  color: #999;
+  color: var(--el-text-color-secondary);
 }
 .map-chart {
   width: 100%;

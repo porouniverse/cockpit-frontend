@@ -7,6 +7,7 @@
 
 body {
 	font-family: 'PingFang SC', 'Helvetica Neue', Helvetica, 'microsoft yahei', arial, STHeiTi, sans-serif;
+	background: var(--page-bg-color);
 }
 
 a {
@@ -18,19 +19,20 @@ i {
 
 .container {
 	padding: 30px;
-	background: #fff;
-	border: 1px solid #ddd;
+	background: var(--box-bg-color);
+	border: 1px solid var(--border-color-base);
 	border-radius: 5px;
+	color: var(--page-text-color);
 }
 
 .el-table th {
-	background-color: #f5f7fa !important;
+	background-color: var(--el-table-header-bg-color, #f5f7fa) !important;
 }
 
 .plugins-tips {
 	padding: 20px 10px;
 	margin-bottom: 20px;
-	background: #eef1f6;
+	background: var(--el-fill-color-light);
 }
 
 .plugins-tips a {
@@ -80,10 +82,83 @@ i {
 	align-items: center;
 }
 
+/* 日间主题 */
 :root {
-	--header-bg-color: #242f42;
-	--header-text-color: #fff;
-	--sidebar-bg-color: #324157;
-	--sidebar-text-color: #bfcbd9;
+	/* 导航头部 */
+	--header-bg-color: #ededed;
+	--header-text-color: #1b1b1b;
+
+	/* 侧边菜单 */
+	--sidebar-bg-color: #ededed;
+	--sidebar-text-color: #070707;
+	
+	/* 页面背景 */
+	--page-bg-color: #eef0fc;
+	--page-text-color: #303133;
+
 	--active-color: var(--el-color-primary);
+
+	/* 驾驶舱通用配色令牌（日间）：全项目模块共用 */
+	--cpt-strong: #1f2d3d;
+	--cpt-muted: #6b7785;
+	--cpt-panel-bg: #ffffff;
+	--cpt-border: #e4e7ed;
+	--cpt-tab-text: #4b5b70;
+	--cpt-placeholder-bg: #f7f9fc;
+	--cpt-placeholder-text: #a8b3c4;
+	--cpt-table-head-bg: #f5f7fa;
+	--cpt-table-text: #303133;
+	--cpt-table-hover-bg: #f5f7fa;
+
+	/* echarts 配色令牌 */
+	--cpt-echarts-muted: #040404;
+
+	/* 通用表面/边框跟随驾驶舱令牌，随日/夜自动切换 */
+	--box-bg-color: var(--cpt-panel-bg);
+	--border-color-base: var(--cpt-border);
+}
+
+/* 夜间主题：html.dark 同时驱动 Element Plus 官方暗色变量 */
+html.dark {
+	color-scheme: dark;
+	/* 导航头部 */
+	--header-bg-color: #0b1220;
+	--header-text-color: #e5eaf3;
+	
+	/* 侧边菜单 */
+	--sidebar-bg-color: #111827;
+	--sidebar-text-color: #9ca3af;
+	
+	/* 页面背景 */
+	--page-bg-color: #0f172a;
+	--page-text-color: #e5e7eb;
+
+	/* 驾驶舱通用配色令牌（夜间） */
+	--cpt-strong: #ffffff;
+	--cpt-muted: #7a8ca8;
+	--cpt-panel-bg: #111c33;
+	--cpt-border: #1e2d4a;
+	--cpt-tab-text: #aab8d0;
+	--cpt-placeholder-bg: #0a1428;
+	--cpt-placeholder-text: #4d6282;
+	--cpt-table-head-bg: #111c33;
+	--cpt-table-text: #d6e0f0;
+	--cpt-table-hover-bg: #1a2a48;
+
+		/* echarts 配色令牌 */
+	--cpt-echarts-muted: #ffffff;
+}
+
+/* 侧边栏折叠后弹出的子菜单会被 teleport 到 body，
+   无法继承 .sidebar-el-menu 上的菜单变量，这里单独补齐 */
+.el-menu.el-menu--popup {
+	--el-menu-bg-color: var(--sidebar-bg-color);
+	--el-menu-text-color: var(--sidebar-text-color);
+	--el-menu-active-color: var(--el-color-primary);
+	--el-menu-hover-bg-color: color-mix(
+		in srgb,
+		var(--sidebar-text-color) 12%,
+		transparent
+	);
+	--el-menu-hover-text-color: var(--el-color-primary);
 }

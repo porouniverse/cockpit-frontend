@@ -71,6 +71,10 @@ export const fetchMockMenuPermissions = (username?: string) => {
       name: "chart",
       children: [{ name: "echarts" }, { name: "schart" }],
     },
+    {
+      name: "archspace",
+      children: [{ name: "archspace_architecture" }],
+    },
   ];
 
   // test 账号：只有系统首页和测试下的两个图表

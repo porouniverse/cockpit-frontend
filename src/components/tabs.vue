@@ -116,7 +116,7 @@ watch(
 .tabs-container {
   position: relative;
   overflow: hidden;
-  background: #fff;
+  background: var(--box-bg-color);
   padding: 2px 120px 0 0;
 }
 
@@ -148,7 +148,7 @@ watch(
   text-align: center;
   width: 110px;
   height: 30px;
-  background: #fff;
+  background: var(--box-bg-color);
   box-shadow: -3px 0 15px 3px rgba(0, 0, 0, 0.1);
   z-index: 10;
 }

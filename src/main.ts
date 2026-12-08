@@ -6,6 +6,7 @@ import App from "./App.vue";
 import router, { localMenus } from "./router";
 import { useMenuStore } from "./store/menu";
 import "element-plus/dist/index.css";
+import "element-plus/theme-chalk/dark/css-vars.css";
 import "./assets/css/icon.css";
 
 const app = createApp(App);

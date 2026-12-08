@@ -1,58 +1,47 @@
-import { mix, setProperty } from '@/utils';
 import { defineStore } from 'pinia';
 
+export type ThemeMode = 'light' | 'dark';
+
+const STORAGE_KEY = 'theme-mode';
+
+// 旧版自定义颜色系统遗留的 localStorage 键，统一清理
+const LEGACY_KEYS = [
+    'theme-primary',
+    'theme-success',
+    'theme-warning',
+    'theme-danger',
+    'theme-info',
+    'header-bg-color',
+    'header-text-color',
+    'sidebar-bg-color',
+    'sidebar-text-color',
+    'page-bg-color',
+    'box-bg-color',
+    'page-text-color',
+    'system-preset',
+];
+
 export const useThemeStore = defineStore('theme', {
-    state: () => {
-        return {
-            primary: '',
-            success: '',
-            warning: '',
-            danger: '',
-            info: '',
-            headerBgColor: '#242f42',
-            headerTextColor: '#fff',
-        };
-    },
-    getters: {},
+    state: (): { mode: ThemeMode } => ({
+        mode: localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light',
+    }),
     actions: {
         initTheme() {
-            ['primary', 'success', 'warning', 'danger', 'info'].forEach((type) => {
-                const color = localStorage.getItem(`theme-${type}`) || '';
-                if (color) {
-                    this.setPropertyColor(color, type); // 设置主题色
-                }
-            });
-            const headerBgColor = localStorage.getItem('header-bg-color');
-            headerBgColor && this.setHeaderBgColor(headerBgColor);
-            const headerTextColor = localStorage.getItem('header-text-color');
-            headerTextColor && this.setHeaderTextColor(headerTextColor);
+            LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
+            this.applyMode(this.mode);
         },
-        resetTheme() {
-            ['primary', 'success', 'warning', 'danger', 'info'].forEach((type) => {
-                this.setPropertyColor('', type); // 重置主题色
-            });
+        setMode(mode: ThemeMode) {
+            this.mode = mode;
+            localStorage.setItem(STORAGE_KEY, mode);
+            this.applyMode(mode);
         },
-        setPropertyColor(color: string, type: string = 'primary') {
-            this[type] = color;
-            setProperty(`--el-color-${type}`, color);
-            localStorage.setItem(`theme-${type}`, color);
-            this.setThemeLight(type);
+        toggleMode() {
+            this.setMode(this.mode === 'dark' ? 'light' : 'dark');
         },
-        setThemeLight(type: string = 'primary') {
-            [3, 5, 7, 8, 9].forEach((v) => {
-                setProperty(`--el-color-${type}-light-${v}`, mix('#ffffff', this[type], v / 10));
-            });
-            setProperty(`--el-color-${type}-dark-2`, mix('#ffffff', this[type], 0.2));
+        applyMode(mode: ThemeMode) {
+            // 颜色由 main.css 的 :root / html.dark 两套变量提供，
+            // 这里只切换 Element Plus 暗色模式所需的 dark 类
+            document.documentElement.classList.toggle('dark', mode === 'dark');
         },
-        setHeaderBgColor(color: string) {
-            this.headerBgColor = color;
-            setProperty('--header-bg-color', color);
-            localStorage.setItem(`header-bg-color`, color);
-        },
-        setHeaderTextColor(color: string) {
-            this.headerTextColor = color;
-            setProperty('--header-text-color', color);
-            localStorage.setItem(`header-text-color`, color);
-        }
-    }
+    },
 });
