@@ -100,10 +100,13 @@ const issueData = [
     noteType: "orange",
   },
 ];
+const loadList = () => {
+  console.log("加载数据");
+};
 </script>
 
 <template>
-  <fac-div>
+  <fac-div :refresh="loadList">
     <div class="dash">
       <!-- 顶部标题栏 -->
       <div class="dash-header">

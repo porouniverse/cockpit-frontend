@@ -41,7 +41,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <fac-div>
+  <fac-div :refresh="getchartdata">
     <div style="display: flex">
       <div ref="chartRef1" class="charts"></div>
       <div ref="chartRef2" class="charts"></div>

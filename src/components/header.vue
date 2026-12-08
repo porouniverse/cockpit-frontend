@@ -45,6 +45,15 @@
             <el-icon :size="20"><FullScreen /></el-icon>
           </el-tooltip>
         </div>
+        <div
+          class="btn-icon"
+          :class="{ 'is-loading': refreshing }"
+          @click="refreshPage"
+        >
+          <el-tooltip effect="dark" content="刷新页面" placement="bottom">
+            <el-icon :size="20"><Refresh /></el-icon>
+          </el-tooltip>
+        </div>
         <!-- 用户头像 -->
         <el-avatar class="user-avator" :size="30" :src="imgurl" />
         <!-- 用户名下拉菜单 -->
@@ -149,6 +158,14 @@ const handleCommand = (command: string) => {
   } else if (command == "user") {
     router.push("/ucenter");
   }
+};
+
+// 刷新页面：先转 400ms 给用户反馈，再整页重载
+const refreshing = ref(false);
+const refreshPage = () => {
+  if (refreshing.value) return;
+  refreshing.value = true;
+  setTimeout(() => window.location.reload(), 400);
 };
 
 const isFullScreen = ref(false);
@@ -291,6 +308,21 @@ onBeforeUnmount(() => {
 .btn-icon:hover {
   background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
   transform: translateY(-1px);
+}
+
+/* 刷新中的按钮：图标持续旋转，避免重复点击 */
+.btn-icon.is-loading {
+  pointer-events: none;
+}
+
+.btn-icon.is-loading .el-icon {
+  animation: refresh-spin 0.8s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* 未读角标：轻微扩散呼吸动画 */

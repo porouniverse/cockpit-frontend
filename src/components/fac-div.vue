@@ -4,17 +4,29 @@
       <el-button circle text title="返回" @click="goBack">
         <el-icon><ArrowLeft /></el-icon>
       </el-button>
-      <el-button
-        circle
-        text
-        :title="isFullscreen ? '退出全屏' : '全屏'"
-        @click="toggleFullscreen"
-      >
-        <el-icon>
-          <ScaleToOriginal v-if="isFullscreen" />
-          <FullScreen v-else />
-        </el-icon>
-      </el-button>
+      <div class="fac-div__actions-right">
+        <el-button
+          v-if="refresh"
+          circle
+          text
+          title="刷新本页数据"
+          :loading="refreshing"
+          @click="handleRefresh"
+        >
+          <el-icon v-if="!refreshing"><Refresh /></el-icon>
+        </el-button>
+        <el-button
+          circle
+          text
+          :title="isFullscreen ? '退出全屏' : '全屏'"
+          @click="toggleFullscreen"
+        >
+          <el-icon>
+            <ScaleToOriginal v-if="isFullscreen" />
+            <FullScreen v-else />
+          </el-icon>
+        </el-button>
+      </div>
     </div>
     <slot></slot>
   </div>
@@ -26,6 +38,24 @@ import { useRouter } from "vue-router";
 import { refitApp } from "@/utils/autofit";
 
 const router = useRouter();
+
+// 刷新按钮只负责触发和 loading 状态，具体刷新哪些接口由使用页面传入；
+// 传了 refresh 才显示按钮，避免出现点了没反应的按钮
+const props = defineProps<{
+  refresh?: () => unknown | Promise<unknown>;
+}>();
+
+const refreshing = ref(false);
+
+const handleRefresh = async () => {
+  if (!props.refresh || refreshing.value) return;
+  refreshing.value = true;
+  try {
+    await props.refresh();
+  } finally {
+    refreshing.value = false;
+  }
+};
 
 // 是否处于全屏状态：同时控制「浏览器全屏」和「页内铺满」
 const isFullscreen = ref(false);
@@ -162,6 +192,11 @@ onBeforeUnmount(() => {
 /* 全屏时保持可见，避免隐藏后找不到退出按钮 */
 .fac-div--fullscreen .fac-div__actions {
   opacity: 1;
+}
+
+.fac-div__actions-right {
+  display: flex;
+  align-items: center;
 }
 
 /* 内容区容器：保证 v-loading 能铺满 */
