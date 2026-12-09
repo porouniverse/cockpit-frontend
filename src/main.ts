@@ -4,6 +4,7 @@ import * as ElementPlusIconsVue from "@element-plus/icons-vue";
 import { fitApp } from "./utils/autofit";
 import App from "./App.vue";
 import router, { localMenus } from "./router";
+import { i18n } from "./i18n";
 import { useMenuStore } from "./store/menu";
 import "element-plus/dist/index.css";
 import "element-plus/theme-chalk/dark/css-vars.css";
@@ -12,6 +13,7 @@ import "./assets/css/icon.css";
 const app = createApp(App);
 const pinia = createPinia();
 app.use(pinia);
+app.use(i18n);
 
 app.use(router);
 

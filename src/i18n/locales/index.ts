@@ -1,0 +1,18 @@
+import common from "./common";
+import login from "./login";
+import demo from "./demo";
+
+// 每个模块文件形如 { "zh-CN": {...}, en: {...} }
+// 新增模块：在 locales/ 建 <模块>.ts，然后在这里为两种语言各加一行
+export default {
+  "zh-CN": {
+    common: common["zh-CN"],
+    login: login["zh-CN"],
+    demo: demo["zh-CN"],
+  },
+  en: {
+    common: common.en,
+    login: login.en,
+    demo: demo.en,
+  },
+};

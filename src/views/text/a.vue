@@ -1,11 +1,23 @@
 <script setup lang="ts">
-import { onMounted, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { ElMessage } from "element-plus";
 import { chart } from "./mixin/chart";
 import { useThemeStore } from "@/store/theme"; //日夜切换
+import { useLocaleStore } from "@/store/locale";
 import facLayout from "@/components/fac-layout.vue";
 import FacCard from "@/components/fac-card.vue";
 import { useECharts } from "@/hooks/useECharts";
 const themeStore = useThemeStore();
+
+// ---- i18n 示例：文字取自 locales/demo.ts ----
+const { t } = useI18n();
+const localeStore = useLocaleStore();
+const name = ref("");
+const sayHello = () => {
+  // 脚本里同样用 t()，比如 ElMessage 的文案
+  ElMessage.success(t("demo.success", { name: name.value.trim() || "Fac" }));
+};
 
 // const chartRef1 = ref<HTMLDivElement | null>(null);
 // // 第三方实例用 shallowRef，避免被 Vue 深度代理
@@ -100,6 +112,31 @@ const refreshing = () => {
       </fac-card>
       <fac-card> qqwqw <fac-card> qqwqw </fac-card> </fac-card>
     </div>
+
+    <!-- i18n 示例：模板里用 t("模块.key")，属性用 :placeholder="t(...)" -->
+    <fac-card class="i18n-card" :title="t('demo.cardTitle')">
+      <div class="i18n-demo">
+        <h3 class="i18n-demo__title">{{ t("demo.title") }}</h3>
+        <p class="i18n-demo__desc">{{ t("demo.desc") }}</p>
+        <div class="i18n-demo__row">
+          <el-input
+            v-model="name"
+            class="i18n-demo__input"
+            :placeholder="t('demo.usernamePlaceholder')"
+          />
+          <el-button type="primary" @click="sayHello">
+            {{ t("demo.submit") }}
+          </el-button>
+          <el-button @click="localeStore.toggleLang()">
+            {{ t("demo.switch") }}
+          </el-button>
+        </div>
+        <p class="i18n-demo__meta">
+          {{ t("demo.username") }}: {{ name || "—" }} ·
+          {{ t("demo.total", { n: 3 }) }}
+        </p>
+      </div>
+    </fac-card>
   </facLayout>
 </template>
 <style scoped>
@@ -126,5 +163,40 @@ const refreshing = () => {
 .chart-title {
   color: var(--cpt-strong);
   font-weight: 600;
+}
+
+/* ---- i18n 示例样式 ---- */
+.i18n-card {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.i18n-demo__title {
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cpt-strong);
+}
+
+.i18n-demo__desc {
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--cpt-muted);
+}
+
+.i18n-demo__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.i18n-demo__input {
+  width: 240px;
+}
+
+.i18n-demo__meta {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--cpt-muted);
 }
 </style>

@@ -24,6 +24,19 @@
     </div>
     <div class="header-right">
       <div class="header-user-con">
+        <div class="btn-icon" @click="localeStore.toggleLang()">
+          <el-tooltip
+            effect="dark"
+            :content="
+              localeStore.lang === 'en' ? '切换为中文' : 'Switch to English'
+            "
+            placement="bottom"
+          >
+            <span class="lang-switch">{{
+              localeStore.lang === "en" ? "中" : "EN"
+            }}</span>
+          </el-tooltip>
+        </div>
         <div class="btn-icon" @click="router.push('/theme')">
           <el-tooltip effect="dark" content="设置主题" placement="bottom">
             <el-icon :size="20"><Brush /></el-icon>
@@ -135,6 +148,7 @@ import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useLayoutStore } from "../store/layout";
 import { useThemeStore } from "../store/theme";
+import { useLocaleStore } from "../store/locale";
 import { useRouter } from "vue-router";
 import imgurl from "../assets/img/img.jpg";
 
@@ -144,6 +158,7 @@ const message: number = 2;
 const sidebar = useSidebarStore();
 const layout = useLayoutStore();
 const themeStore = useThemeStore();
+const localeStore = useLocaleStore();
 const settingsVisible = ref(false);
 const themeSwitchRef = ref<{ $el?: HTMLElement } | null>(null);
 // 开关状态单独维护：点击立即翻转，不用等幕布盖满才提交主题
@@ -378,6 +393,17 @@ onBeforeUnmount(() => {
   outline: 2px solid
     color-mix(in srgb, var(--el-color-primary) 65%, transparent);
   outline-offset: 1px;
+}
+
+/* 中英文切换：用文字标识当前目标语言，比图标更直观 */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 /* 工具栏与用户区之间的竖线 */

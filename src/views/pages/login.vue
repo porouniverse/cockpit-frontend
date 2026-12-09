@@ -5,28 +5,38 @@
     <div class="bg-glow bg-glow-2"></div>
     <div v-if="!isDark" class="bg-sheen"></div>
 
-    <button
-      class="theme-toggle"
-      type="button"
-      :title="isDark ? '切换到日间' : '切换到夜间'"
-      @click="toggleTheme"
-    >
-      <el-icon>
-        <Moon v-if="!isDark" />
-        <Sunny v-else />
-      </el-icon>
-    </button>
+    <div class="top-actions">
+      <button
+        class="theme-toggle"
+        type="button"
+        :title="isDark ? t('login.switchToLight') : t('login.switchToDark')"
+        @click="toggleTheme"
+      >
+        <el-icon>
+          <Moon v-if="!isDark" />
+          <Sunny v-else />
+        </el-icon>
+      </button>
+      <button
+        class="theme-toggle"
+        type="button"
+        :title="t('login.switchLang')"
+        @click="localeStore.toggleLang()"
+      >
+        <span class="lang-mark">{{ localeStore.lang === "en" ? "中" : "EN" }}</span>
+      </button>
+    </div>
 
     <div class="login-container">
       <div class="login-header">
         <img class="logo" src="../../assets/img/logo.svg" alt="" />
         <div class="login-title">Fac Cockpit</div>
-        <div class="login-subtitle">工厂驾驶舱 · 智能管理平台</div>
+        <div class="login-subtitle">{{ t("login.subtitle") }}</div>
       </div>
 
       <el-form :model="param" :rules="rules" ref="login" size="large">
         <el-form-item prop="username">
-          <el-input v-model="param.username" placeholder="用户名">
+          <el-input v-model="param.username" :placeholder="t('login.username')">
             <template #prepend>
               <el-icon>
                 <User />
@@ -37,7 +47,7 @@
         <el-form-item prop="password">
           <el-input
             type="password"
-            placeholder="密码"
+            :placeholder="t('login.password')"
             v-model="param.password"
             @keyup.enter="submitForm(login)"
             show-password
@@ -53,10 +63,10 @@
           <el-checkbox
             class="pwd-checkbox"
             v-model="checked"
-            label="记住密码"
+            :label="t('login.remember')"
           />
           <el-link type="primary" @click="$router.push('/reset-pwd')"
-            >忘记密码</el-link
+            >{{ t("login.forgot") }}</el-link
           >
         </div>
         <el-button
@@ -64,9 +74,9 @@
           type="primary"
           size="large"
           @click="submitForm(login)"
-          >登 录</el-button
+          >{{ t("login.submit") }}</el-button
         >
-        <p class="login-tips">Tips : 请使用捷普App账号登录。</p>
+        <p class="login-tips">{{ t("login.tips") }}</p>
         <!-- <p class="login-text">
           没有账号？<el-link type="primary" @click="$router.push('/register')"
             >立即注册</el-link
@@ -81,9 +91,11 @@
 
 <script setup lang="ts">
 import { computed, ref, reactive } from "vue";
+import { useI18n } from "vue-i18n";
 import { useTabsStore } from "@/store/tabs";
 import { useMenuStore } from "@/store/menu";
 import { useThemeStore } from "@/store/theme";
+import { useLocaleStore } from "@/store/locale";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
@@ -106,6 +118,8 @@ const param = reactive<LoginInfo>({
 
 // 登录页没有头部，自带一个日夜切换入口；以按钮为圆心播放主题过渡
 const themeStore = useThemeStore();
+const localeStore = useLocaleStore();
+const { t } = useI18n();
 const isDark = computed(() => themeStore.mode === "dark");
 const toggleTheme = (event: MouseEvent) => {
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -270,12 +284,17 @@ html.dark .login-bg {
   pointer-events: none;
 }
 
-/* ============ 日夜切换 ============ */
-.theme-toggle {
+/* ============ 右上角：日夜 / 语言切换 ============ */
+.top-actions {
   position: absolute;
   top: 24px;
   right: 28px;
   z-index: 3;
+  display: flex;
+  gap: 10px;
+}
+
+.theme-toggle {
   display: grid;
   place-items: center;
   width: 40px;
@@ -296,6 +315,13 @@ html.dark .login-bg {
   color: var(--el-color-primary);
   border-color: color-mix(in srgb, var(--el-color-primary) 40%, transparent);
   transform: translateY(-1px);
+}
+
+/* 语言按钮文字：显示将要切换到的语言 */
+.lang-mark {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 /* ============ 登录卡片 ============ */
