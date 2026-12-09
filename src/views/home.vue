@@ -11,10 +11,10 @@
     >
       <v-tabs v-show="layout.tabsVisible"></v-tabs>
       <div class="content">
-        <router-view v-slot="{ Component }">
+        <router-view v-slot="{ Component, route }">
           <transition name="move" mode="out-in">
             <!-- <keep-alive :include="tabs.nameList"> -->
-            <component :is="Component"></component>
+            <component :is="Component" :key="route.path"></component>
             <!-- </keep-alive> -->
           </transition>
         </router-view>
@@ -47,8 +47,7 @@ const tabs = useTabsStore();
   top: 70px;
   bottom: 0;
   /* padding-bottom: 30px; */
-  -webkit-transition: left 0.3s ease-in-out;
-  transition: left 0.3s ease-in-out;
+  transition: left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   background: var(--page-bg-color);
   overflow: hidden;
 }
@@ -58,6 +57,8 @@ const tabs = useTabsStore();
   height: 100%;
   /* padding: 8px; */
   overflow-y: scroll;
+  /* 切换动画有 15px 横向位移，避免撑出横向滚动条 */
+  overflow-x: hidden;
   box-sizing: border-box;
   color: var(--page-text-color);
   /* 内容区内的文字默认跟随「字体颜色」设置 */

@@ -1,9 +1,15 @@
 <template>
-  <div class="sidebar">
+  <div
+    ref="sideRef"
+    class="sidebar"
+    :class="{ 'is-collapse': sidebar.collapse }"
+    @transitionend="onSidebarTransitionEnd"
+  >
     <el-menu
       class="sidebar-el-menu"
       :default-active="onRoutes"
-      :collapse="sidebar.collapse"
+      :collapse="menuCollapsed"
+      :collapse-transition="false"
       router
     >
       <sidebar-item
@@ -16,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useMenuStore } from "../store/menu";
 import { useRoute } from "vue-router";
@@ -29,6 +35,21 @@ const onRoutes = computed(() => {
 
 const sidebar = useSidebarStore();
 const menu = useMenuStore();
+
+// 收起时延迟切换菜单折叠态：宽度过渡期间保留完整菜单、文字由右缘逐渐裁掉，
+// 与展开时“随宽度逐渐露出文字”镜像；过渡结束再切成图标态（悬停弹层依赖折叠态）
+const sideRef = ref<HTMLElement | null>(null);
+const menuCollapsed = ref(sidebar.collapse);
+watch(
+  () => sidebar.collapse,
+  (collapsed) => {
+    if (!collapsed) menuCollapsed.value = false;
+  },
+);
+const onSidebarTransitionEnd = (e: TransitionEvent) => {
+  if (e.target !== sideRef.value || e.propertyName !== "width") return;
+  if (sidebar.collapse) menuCollapsed.value = true;
+};
 </script>
 
 <style scoped>
@@ -38,26 +59,22 @@ const menu = useMenuStore();
   left: 0;
   top: 70px;
   bottom: 0;
+  /* 与 .content-box 的 left 过渡保持同一曲线/时长：
+     侧边栏右缘始终贴着内容区左缘，收/开不再出现空白带 */
+  width: 250px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 14px 10px;
+  padding: 12px 10px;
   box-sizing: border-box;
-  /* 顶部主色光晕 + 纵向底色渐变：渐变方向朝菜单文字色偏移一点，
-     深色 / 浅色侧边栏都能拿到自然的层次，不会出现生硬的纯色块 */
-  background:
-    radial-gradient(
-      90% 42% at 10% 0%,
-      color-mix(in srgb, var(--el-color-primary) 16%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      var(--sidebar-bg-color) 0%,
-      color-mix(in srgb, var(--sidebar-bg-color) 92%, var(--sidebar-text-color))
-        100%
-    );
+  background: var(--sidebar-bg-color);
   border-right: 1px solid
     color-mix(in srgb, var(--sidebar-text-color) 8%, transparent);
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar.is-collapse {
+  /* 内边距保持不变：收回动画期间图标位置不漂移，只在末尾切图标态时居中 */
+  width: 65px;
 }
 
 .sidebar::-webkit-scrollbar {
@@ -65,7 +82,7 @@ const menu = useMenuStore();
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--sidebar-text-color) 30%, transparent);
+  background: color-mix(in srgb, var(--sidebar-text-color) 22%, transparent);
   border-radius: 2px;
 }
 
@@ -76,117 +93,108 @@ const menu = useMenuStore();
 }
 
 .sidebar-el-menu {
-  /* 不再通过 el-menu 的 background-color / text-color 属性传内联色，
-     全部交给主题变量，日间/夜间切换时自动跟随 */
+  /* 颜色全部交给主题变量，日间/夜间自动跟随 */
   --el-menu-bg-color: transparent;
   --el-menu-text-color: var(--sidebar-text-color);
   --el-menu-active-color: var(--el-color-primary);
   --el-menu-hover-bg-color: color-mix(
     in srgb,
-    var(--sidebar-text-color) 12%,
+    var(--sidebar-text-color) 8%,
     transparent
   );
-  --el-menu-hover-text-color: var(--el-color-primary);
+  /* 悬停只加底色，文字颜色保持不动，视觉更安静 */
+  --el-menu-hover-text-color: var(--sidebar-text-color);
   min-height: 100%;
   border-right: none;
   background: transparent !important;
 }
 
-/* 菜单项 */
+/* 菜单项：扁平静态样式，只过渡底色和文字色 */
 .sidebar-el-menu :deep(.el-menu-item),
 .sidebar-el-menu :deep(.el-sub-menu__title) {
-  height: 46px;
-  line-height: 46px;
-  /* margin: 5px 0; */
-  border-radius: 12px;
+  position: relative;
+  height: 42px;
+  line-height: 42px;
+  margin: 2px 0;
+  border-radius: 8px;
   font-size: 14px;
-  letter-spacing: 0.3px;
-  /* 只过渡颜色类属性，避免折叠/展开时 padding、宽高被动画带动而抖动 */
   transition:
-    background-color 0.25s ease,
-    color 0.25s ease,
-    box-shadow 0.25s ease;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-/* 一级菜单图标做成圆角小方块，作为菜单的视觉锚点 */
+.sidebar-el-menu :deep(.el-icon) {
+  font-size: 18px;
+}
+
 .sidebar-el-menu :deep(.el-menu-item .el-icon),
-.sidebar-el-menu
-  :deep(.el-sub-menu__title .el-icon:not(.el-sub-menu__icon-arrow)) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  /* margin-right: 10px; */
-  border-radius: 9px;
-  font-size: 15px;
-  background: color-mix(in srgb, var(--sidebar-text-color) 10%, transparent);
-  transition:
-    background 0.25s ease,
-    color 0.25s ease;
+.sidebar-el-menu :deep(.el-sub-menu__title .el-icon) {
+  margin-right: 10px;
 }
 
-/* 子菜单里的图标保持简洁，不再叠方块 */
-.sidebar-el-menu :deep(.el-sub-menu .el-menu .el-icon) {
-  width: auto;
-  height: auto;
-  background: transparent;
-  border-radius: 0;
-}
-
-/* hover：按菜单文字色做半透明叠加，深色/浅色侧边栏都适用；文字用主题主色
-   （排除激活项，避免激活项的渐变胶囊被 hover 覆盖） */
-.sidebar-el-menu :deep(.el-menu-item:not(.is-active):hover),
-.sidebar-el-menu :deep(.el-sub-menu__title:hover) {
+/* 激活项：主色淡底 + 左侧主色指示条，不用渐变和投影 */
+.sidebar-el-menu :deep(.el-menu-item.is-active) {
   background-color: color-mix(
     in srgb,
-    var(--sidebar-text-color) 12%,
+    var(--el-color-primary) 12%,
     transparent
   ) !important;
   color: var(--el-color-primary) !important;
 }
 
-.sidebar-el-menu :deep(.el-menu-item:not(.is-active):hover .el-icon),
-.sidebar-el-menu
-  :deep(.el-sub-menu__title:hover .el-icon:not(.el-sub-menu__icon-arrow)) {
-  background: color-mix(in srgb, var(--el-color-primary) 16%, transparent);
-  color: var(--el-color-primary);
+.sidebar-el-menu :deep(.el-menu-item.is-active)::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--el-color-primary);
 }
 
-/* 激活项：主题主色渐变胶囊 + 外投影 + 顶部内高光 */
-.sidebar-el-menu :deep(.el-menu-item.is-active) {
-  background: linear-gradient(
-    135deg,
-    var(--el-color-primary),
-    var(--el-color-primary-light-3)
-  ) !important;
-  color: #fff !important;
-  box-shadow:
-    0 6px 18px color-mix(in srgb, var(--el-color-primary) 38%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.sidebar-el-menu :deep(.el-menu-item.is-active .el-icon) {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-
-/* 子菜单展开面板：半透明底 + 细描边，像一张内嵌卡片 */
+/* 子菜单面板：透明底，不用卡片式描边 */
 .sidebar-el-menu :deep(.el-sub-menu .el-menu) {
-  background: color-mix(
-    in srgb,
-    var(--sidebar-text-color) 10%,
-    transparent
-  ) !important;
-  border: 1px solid
-    color-mix(in srgb, var(--sidebar-text-color) 8%, transparent);
-  border-radius: 12px;
-  /* 不设 padding：EP 折叠动画会同时过渡 padding-top/bottom，
-     展开过程中会带着子项文字上下漂移（看起来像抖动） */
+  background: transparent !important;
+  border: none;
   padding: 0;
 }
 
-/* 折叠态：图标方块居中，去掉右侧间距 */
+/* 子级菜单项缩进 + 更紧凑的高度 */
+.sidebar-el-menu :deep(.el-sub-menu .el-menu .el-menu-item) {
+  height: 38px;
+  line-height: 38px;
+  padding-left: 46px !important;
+}
+
+.sidebar-el-menu
+  :deep(.el-sub-menu .el-menu .el-sub-menu .el-menu .el-menu-item) {
+  padding-left: 62px !important;
+}
+
+/* 折叠态：菜单撑满收缩后的容器，图标居中 */
+.sidebar-el-menu.el-menu--collapse {
+  width: 100%;
+}
+
+/* 折叠态：普通菜单项被 EP 包了一层 tooltip 触发层（默认 padding 0 20px 左对齐），
+   需一并居中，否则与子菜单图标错位 12px */
+.sidebar-el-menu.el-menu--collapse :deep(.el-menu-tooltip__trigger) {
+  padding: 0 !important;
+  justify-content: center;
+}
+
+/* 折叠态：隐藏滚动条占位，图标列才能相对整条侧边栏居中 */
+.sidebar.is-collapse {
+  scrollbar-width: none;
+}
+
+.sidebar.is-collapse::-webkit-scrollbar {
+  width: 0;
+}
+
+/* 折叠态：图标居中，隐藏激活条 */
 .sidebar-el-menu.el-menu--collapse :deep(.el-menu-item),
 .sidebar-el-menu.el-menu--collapse :deep(.el-sub-menu__title) {
   padding: 0 !important;
@@ -195,5 +203,10 @@ const menu = useMenuStore();
 
 .sidebar-el-menu.el-menu--collapse :deep(.el-icon) {
   margin-right: 0;
+}
+
+.sidebar-el-menu.el-menu--collapse
+  :deep(.el-menu-item.is-active)::before {
+  display: none;
 }
 </style>

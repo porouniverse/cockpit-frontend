@@ -18,9 +18,9 @@ export interface UseEChartsOptions {
   notMerge?: boolean;
   // 监听容器尺寸变化自动 resize，默认 true。
   // 用 ResizeObserver 而不是 window.resize：autofit 改写的是 #app 尺寸，
-  // 窗口不变但容器变（全屏铺满等）时也能触发
+  // 窗口不变但容器变（侧边栏折叠、全屏铺满等）时也能触发
   autoResize?: boolean;
-  resizeDelay?: number;
+  // 手动调用返回的 resize() 时的过渡动画时长（自动跟随尺寸变化时不走动画）
   resizeDuration?: number;
   // 主题切换时自动重绘（仅当 render 传的是工厂函数），默认 true
   themeReactive?: boolean;
@@ -34,7 +34,6 @@ export function useECharts(options: UseEChartsOptions = {}) {
   const {
     notMerge = true,
     autoResize = true,
-    resizeDelay = 120,
     resizeDuration = 300,
     themeReactive = true,
     autoDispose = true,
@@ -47,19 +46,26 @@ export function useECharts(options: UseEChartsOptions = {}) {
   // 最近一次的 option 来源，主题切换后用它重新生成 option
   let source: OptionSource | null = null;
   let observer: ResizeObserver | null = null;
-  let resizeTimer = 0;
+  let rafId = 0;
 
+  // 手动 resize：走过渡动画，适合按钮类主动触发的场景
   const resize = () => {
     chartInstance.value?.resize({
       animation: { duration: resizeDuration, easing: "cubicOut" as any },
     });
   };
 
+  // 自动跟随容器尺寸：每帧合并 ResizeObserver 回调，resize 不带动画。
+  // 容器在动画中逐帧变化时（如侧边栏折叠），图表逐帧贴合，
+  // 避免画布停在旧尺寸、动画结束后再"跳"一次的观感
   const watchContainer = () => {
     if (!autoResize || !chartRef.value) return;
     observer = new ResizeObserver(() => {
-      clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(resize, resizeDelay);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        chartInstance.value?.resize({ animation: { duration: 0 } });
+      });
     });
     observer.observe(chartRef.value);
   };
@@ -95,7 +101,7 @@ export function useECharts(options: UseEChartsOptions = {}) {
   }
 
   onUnmounted(() => {
-    clearTimeout(resizeTimer);
+    if (rafId) cancelAnimationFrame(rafId);
     observer?.disconnect();
     observer = null;
     if (autoDispose) {
