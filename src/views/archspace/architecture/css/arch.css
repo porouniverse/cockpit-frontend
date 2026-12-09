@@ -1,0 +1,363 @@
+.dash {
+  padding: 0 16px;
+  background: var(--page-bg-color);
+  color: var(--page-text-color);
+  min-height: 100%;
+  font-size: 13px;
+}
+
+/* 顶部 */
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.dash-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--cpt-strong);
+  margin: 0;
+}
+
+.dash-subtitle {
+  margin: 4px 0 0;
+  color: var(--cpt-muted);
+  font-size: 12px;
+}
+
+.dash-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.dash-tab {
+  padding: 6px 18px;
+  border-radius: 4px;
+  background: var(--cpt-panel-bg);
+  color: var(--cpt-tab-text);
+  border: 1px solid var(--cpt-border);
+  cursor: pointer;
+}
+
+.dash-tab--active {
+  background: #1e6fff;
+  color: #fff;
+  border-color: #1e6fff;
+}
+
+/* KPI */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  background: var(--cpt-panel-bg);
+  border: 1px solid var(--cpt-border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+.kpi-label {
+  color: var(--cpt-muted);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.kpi-value--strong {
+  color: var(--cpt-strong);
+}
+.kpi-value--orange {
+  color: #ff9a3d;
+}
+.kpi-value--blue {
+  color: #3fb6ff;
+}
+.kpi-value--green {
+  color: #3ddc97;
+}
+
+.kpi-desc {
+  font-size: 11px;
+  color: var(--cpt-muted);
+}
+
+.kpi-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.kpi-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+
+.kpi-tag--red {
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}
+.kpi-tag--orange {
+  color: #ff9a3d;
+  border-color: #ff9a3d;
+}
+.kpi-tag--green {
+  color: #3ddc97;
+  border-color: #3ddc97;
+}
+
+/* 图表行 */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.chart-row--bottom {
+  margin-top: 16px;
+}
+
+.chart-card {
+  background: var(--cpt-panel-bg);
+  border: 1px solid var(--cpt-border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+.chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cpt-strong);
+  margin-bottom: 12px;
+}
+
+.chart-placeholder {
+  height: 240px;
+  background: var(--cpt-placeholder-bg);
+  border: 1px dashed var(--cpt-border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cpt-placeholder-text);
+  font-size: 12px;
+}
+
+/* 板块标题 */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cpt-strong);
+  margin: 16px 0 12px;
+}
+
+/* 专业模块 */
+.module-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.module-card {
+  background: var(--cpt-panel-bg);
+  border: 1px solid var(--cpt-border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+
+.module-card--active {
+  border-color: #3fb6ff;
+}
+
+.module-name {
+  font-size: 14px;
+  color: var(--cpt-strong);
+  margin-bottom: 6px;
+}
+
+.module-score {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.module-score--green {
+  color: #3ddc97;
+}
+
+.module-bar {
+  height: 6px;
+  background: var(--cpt-border);
+  border-radius: 3px;
+  margin-bottom: 8px;
+}
+
+.module-bar__fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.module-bar__fill--green {
+  width: 90%;
+  background: linear-gradient(90deg, #3ddc97, #3fb6ff);
+}
+
+.module-link {
+  font-size: 11px;
+  color: var(--cpt-muted);
+}
+
+/* 表格 */
+.table-card {
+  background: var(--cpt-panel-bg);
+  border: 1px solid var(--cpt-border);
+  border-radius: 6px;
+  padding: 0 16px;
+  margin-bottom: 16px;
+}
+
+.table-head,
+.table-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1fr 0.8fr 3fr;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cpt-border);
+  align-items: center;
+}
+
+.table-head {
+  color: var(--cpt-muted);
+  font-weight: 600;
+}
+
+.table-head--wide {
+  grid-template-columns: 0.5fr 0.8fr 2fr 2fr 1fr 1fr 0.8fr 1fr;
+}
+
+.table-row--wide {
+  grid-template-columns: 0.5fr 0.8fr 2fr 2fr 1fr 1fr 0.8fr 1fr;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-standard {
+  font-size: 12px;
+  color: var(--cpt-muted);
+}
+
+/* 状态徽章 */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.badge--green {
+  background: rgba(61, 220, 151, 0.15);
+  color: #3ddc97;
+}
+.badge--orange {
+  background: rgba(255, 154, 61, 0.15);
+  color: #ff9a3d;
+}
+.badge--red {
+  background: rgba(255, 107, 107, 0.15);
+  color: #ff6b6b;
+}
+
+/* 筛选工具栏 */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.list-toolbar__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.list-toolbar__item label {
+  font-size: 11px;
+  color: var(--cpt-muted);
+}
+
+.list-toolbar__item select,
+.list-toolbar__item input {
+  background: var(--cpt-panel-bg);
+  border: 1px solid var(--cpt-border);
+  color: var(--cpt-table-text);
+  padding: 6px 10px;
+  border-radius: 4px;
+  min-width: 120px;
+}
+
+.btn {
+  padding: 6px 16px;
+  background: #1e6fff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  align-self: flex-end;
+}
+
+.list-toolbar__hint {
+  margin-left: auto;
+  color: #3fb6ff;
+  cursor: pointer;
+}
+
+/* 底部 */
+.dash-footer {
+  text-align: center;
+  color: var(--cpt-placeholder-text);
+  font-size: 11px;
+  padding: 16px 0;
+}
+
+/* el-table 深色覆盖 */
+.dash-table {
+  background: transparent;
+  margin-bottom: 16px;
+}
+
+.dash-table :deep(.el-table__inner-wrapper::before) {
+  background: var(--cpt-border);
+}
+
+.dash-table :deep(th.el-table__cell) {
+  background: var(--cpt-table-head-bg);
+  color: var(--cpt-muted);
+  border-bottom: 1px solid var(--cpt-border);
+}
+
+.dash-table :deep(td.el-table__cell) {
+  background: var(--cpt-panel-bg);
+  color: var(--cpt-table-text);
+  border-bottom: 1px solid var(--cpt-border);
+}
+
+.dash-table :deep(.el-table__row:hover > td.el-table__cell) {
+  background: var(--cpt-table-hover-bg) !important;
+}

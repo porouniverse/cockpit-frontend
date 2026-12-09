@@ -9,7 +9,7 @@
                 :key="item.name"
                 class="theme-item preset-item"
                 :class="{ active: themeStore.mode === item.name }"
-                @click="themeStore.setMode(item.name)"
+                @click="selectTheme(item, $event)"
             >
                 <div class="preset-preview">
                     <div class="preset-preview-header" :style="{ backgroundColor: item.headerBg }"></div>
@@ -45,6 +45,11 @@ interface ThemeOption {
 }
 
 const themeStore = useThemeStore();
+
+// 以点击位置为圆心做主题扩散动画
+const selectTheme = (item: ThemeOption, event: MouseEvent) => {
+    themeStore.setMode(item.name, { x: event.clientX, y: event.clientY });
+};
 
 const themes: ThemeOption[] = [
     {

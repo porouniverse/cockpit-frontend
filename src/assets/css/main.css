@@ -93,7 +93,7 @@ i {
 	--sidebar-text-color: #070707;
 	
 	/* 页面背景 */
-	--page-bg-color: #eef0fc;
+	--page-bg-color: #f0f0f0;
 	--page-text-color: #303133;
 
 	--active-color: var(--el-color-primary);
@@ -147,6 +147,15 @@ html.dark {
 
 		/* echarts 配色令牌 */
 	--cpt-echarts-muted: #ffffff;
+}
+
+/* 主题切换过渡：带背景虚化的整屏帘幕（见 store/theme.ts） */
+.theme-veil {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none;
+	will-change: opacity, backdrop-filter;
 }
 
 /* 侧边栏折叠后弹出的子菜单会被 teleport 到 body，

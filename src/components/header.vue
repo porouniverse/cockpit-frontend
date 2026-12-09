@@ -95,6 +95,7 @@
           <div class="setting-desc">切换日间 / 夜间主题</div>
         </div>
         <el-switch
+          ref="themeSwitchRef"
           v-model="isDark"
           inline-prompt
           active-text="夜"
@@ -120,7 +121,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from "vue";
+import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useLayoutStore } from "../store/layout";
 import { useThemeStore } from "../store/theme";
@@ -134,10 +135,26 @@ const sidebar = useSidebarStore();
 const layout = useLayoutStore();
 const themeStore = useThemeStore();
 const settingsVisible = ref(false);
-const isDark = computed({
-  get: () => themeStore.mode === "dark",
-  set: (value: boolean) => themeStore.setMode(value ? "dark" : "light"),
+const themeSwitchRef = ref<{ $el?: HTMLElement } | null>(null);
+// 开关状态单独维护：点击立即翻转，不用等幕布盖满才提交主题
+const isDark = ref(themeStore.mode === "dark");
+watch(isDark, (value) => {
+  // 以开关中心为动画圆心
+  const rect = themeSwitchRef.value?.$el?.getBoundingClientRect();
+  themeStore.setMode(
+    value ? "dark" : "light",
+    rect
+      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      : undefined,
+  );
 });
+// 从主题页等其他入口切换后，同步开关状态
+watch(
+  () => themeStore.mode,
+  (mode) => {
+    isDark.value = mode === "dark";
+  },
+);
 // 侧边栏折叠
 const collapseChage = () => {
   sidebar.handleCollapse();
