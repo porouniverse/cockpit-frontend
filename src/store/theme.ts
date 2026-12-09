@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { nextTick } from "vue";
 
 export type ThemeMode = "light" | "dark";
 
@@ -8,8 +9,13 @@ export interface ThemeOrigin {
   y: number;
 }
 
+// 注意：较新的 TS lib.dom 已内置 Document.startViewTransition 与 ViewTransition 类型，
+// 无需再自定义声明；旧 lib 下若报错，可把下面的 typeof 判断保留即可，类型由 lib 提供。
+
 // 正在播放的过渡帘幕；播放期间再次切换则直接切主题
 let veilEl: HTMLElement | null = null;
+// 正在播放的羽化擦除（View Transition）；播放期间再次切换则直接切主题
+let vtRunning = false;
 
 const STORAGE_KEY = "theme-mode";
 
@@ -42,10 +48,56 @@ export const useThemeStore = defineStore("theme", {
     setMode(mode: ThemeMode, origin?: ThemeOrigin) {
       if (this.mode === mode) return;
       localStorage.setItem(STORAGE_KEY, mode);
-      this.applyWithVeil(mode, origin);
+      this.applyWithTransition(mode, origin);
     },
     toggleMode(origin?: ThemeOrigin) {
       this.setMode(this.mode === "dark" ? "light" : "dark", origin);
+    },
+    // 羽化擦除：浏览器给切换前后各拍一张快照，新快照用一条带羽化边的
+    // 渐变 mask 从触发点一侧扫入（样式见 main.css 的 ::view-transition-*）。
+    // 不支持 View Transition 的浏览器退回下面的帘幕方案
+    applyWithTransition(mode: ThemeMode, origin?: ThemeOrigin) {
+      const commit = () => {
+        this.mode = mode;
+        this.applyMode(mode);
+      };
+      const doc = document;
+      const startViewTransition =
+        typeof doc.startViewTransition === "function"
+          ? doc.startViewTransition.bind(doc)
+          : undefined;
+      if (!startViewTransition) {
+        this.applyWithVeil(mode, origin);
+        return;
+      }
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      // 页面不可见时不启动过渡：快照拍不出内容，且 finished 可能迟迟不 resolve
+      if (reduceMotion || vtRunning || document.visibilityState === "hidden") {
+        commit();
+        return;
+      }
+
+      // 擦除方向：点击在左半屏从左往右扫，在右半屏从右往左扫
+      const x = origin?.x ?? window.innerWidth / 2;
+      document.documentElement.style.setProperty(
+        "--theme-wipe-angle",
+        x > window.innerWidth / 2 ? "260deg" : "100deg",
+      );
+
+      vtRunning = true;
+      const transition = startViewTransition(async () => {
+        commit();
+        // 等图表把新令牌色重绘进「新快照」，比整页 remount 轻
+        await nextTick();
+      });
+      const release = () => {
+        vtRunning = false;
+      };
+      transition.finished.then(release, release);
+      // 过渡被浏览器丢弃（切后台、全屏切换打断）时 finished 可能不 resolve，兜底释放
+      setTimeout(release, 1000);
     },
     // 雾化过渡：一层新主题底色的半透明帘幕带着背景虚化盖住旧页面，
     // 盖满瞬间提交主题，再散开露出新主题（日→夜、夜→日通用）

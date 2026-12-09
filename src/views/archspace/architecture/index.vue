@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import facLayout from "@/components/fac-layout.vue";
 const inspectionData = [
   {
     item: "结构梁柱巡检",
@@ -106,7 +107,7 @@ const loadList = () => {
 </script>
 
 <template>
-  <fac-div :refresh="loadList">
+  <facLayout :refresh="loadList">
     <div class="dash">
       <!-- 顶部标题栏 -->
       <div class="dash-header">
@@ -307,7 +308,7 @@ const loadList = () => {
         数据为原型演示数据 | 支持厂区切换、专业模块下钻及负责人任务统计
       </div>
     </div>
-  </fac-div>
+  </facLayout>
 </template>
 
 <style scoped>

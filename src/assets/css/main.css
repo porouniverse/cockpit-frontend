@@ -53,34 +53,14 @@ i {
 	margin-right: 10px;
 }
 
-/* 路由切换：新页从左滑入，旧页向右滑出；离场 0.7 倍时长，注意力快速交棒 */
-.move-enter-active {
-	transition:
-		opacity 0.25s cubic-bezier(0.25, 0.1, 0.25, 1),
-		transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
-	will-change: opacity, transform;
-}
-
+.move-enter-active,
 .move-leave-active {
-	transition:
-		opacity 0.175s cubic-bezier(0.25, 0.1, 0.25, 1),
-		transform 0.175s cubic-bezier(0.25, 0.1, 0.25, 1);
-	will-change: opacity, transform;
+	transition: opacity 0.1s ease;
 }
 
-.move-enter-from {
-	opacity: 0;
-	transform: translate3d(-15px, 0, 0);
-}
-
-.move-enter-to {
-	opacity: 1;
-	transform: translate3d(0, 0, 0);
-}
-
+.move-enter-from,
 .move-leave-to {
 	opacity: 0;
-	transform: translate3d(15px, 0, 0);
 }
 
 .el-time-panel__content::after,
@@ -113,7 +93,7 @@ i {
 	--sidebar-text-color: #070707;
 	
 	/* 页面背景 */
-	--page-bg-color: #f0f0f0;
+	--page-bg-color: #eef0fc;
 	--page-text-color: #303133;
 
 	--active-color: var(--el-color-primary);
@@ -132,6 +112,7 @@ i {
 
 	/* echarts 配色令牌 */
 	--cpt-echarts-muted: #040404;
+	--cpt-echarts-bar: #5470c6;
 
 	/* 通用表面/边框跟随驾驶舱令牌，随日/夜自动切换 */
 	--box-bg-color: var(--cpt-panel-bg);
@@ -167,15 +148,52 @@ html.dark {
 
 		/* echarts 配色令牌 */
 	--cpt-echarts-muted: #ffffff;
+	--cpt-echarts-bar: #7c9cff;
 }
 
-/* 主题切换过渡：带背景虚化的整屏帘幕（见 store/theme.ts） */
-.theme-veil {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	pointer-events: none;
-	will-change: opacity, backdrop-filter;
+/* 主题切换：羽化擦除（见 store/theme.ts 的 applyWithTransition）。
+   过渡时长、羽化带宽度在这里调 */
+:root {
+	--theme-wipe-duration: 1000ms;
+	--theme-wipe-feather: 120px;
+}
+
+@property --theme-wipe {
+	syntax: "<length-percentage>";
+	initial-value: 0px;
+	inherits: false;
+}
+
+/* 关掉浏览器默认的交叉淡入：旧快照垫底、新快照在上 */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+	opacity: 1;
+}
+
+::view-transition-old(root) {
+	z-index: 1;
+}
+
+::view-transition-new(root) {
+	z-index: 2;
+	mask-image: linear-gradient(
+		var(--theme-wipe-angle, 100deg),
+		#000 calc(var(--theme-wipe) - var(--theme-wipe-feather)),
+		transparent var(--theme-wipe)
+	);
+	animation: theme-wipe var(--theme-wipe-duration)
+		cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes theme-wipe {
+	from {
+		--theme-wipe: calc(var(--theme-wipe-feather) * -1);
+	}
+	to {
+		--theme-wipe: calc(100% + var(--theme-wipe-feather));
+	}
 }
 
 /* 侧边栏折叠后弹出的子菜单会被 teleport 到 body，
@@ -186,8 +204,8 @@ html.dark {
 	--el-menu-active-color: var(--el-color-primary);
 	--el-menu-hover-bg-color: color-mix(
 		in srgb,
-		var(--sidebar-text-color) 8%,
+		var(--sidebar-text-color) 12%,
 		transparent
 	);
-	--el-menu-hover-text-color: var(--sidebar-text-color);
+	--el-menu-hover-text-color: var(--el-color-primary);
 }

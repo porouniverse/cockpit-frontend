@@ -2,7 +2,8 @@
 import { onMounted, watch } from "vue";
 import { chart } from "./mixin/chart";
 import { useThemeStore } from "@/store/theme"; //日夜切换
-import FacDiv from "@/components/fac-div.vue";
+import facLayout from "@/components/fac-layout.vue";
+import FacCard from "@/components/fac-card.vue";
 import { useECharts } from "@/hooks/useECharts";
 const themeStore = useThemeStore();
 
@@ -74,20 +75,56 @@ watch(
   () => getchartdata(),
 );
 onMounted(() => getchartdata());
+const refreshing = () => {
+  console.log("1  ----->  ", 1);
+};
 </script>
 
 <template>
-  <fac-div>
-    <div style="display: flex">
-      <div ref="chartRef1" class="charts"></div>
-      <div ref="chartRef2" class="charts"></div>
+  <facLayout :refresh="refreshing">
+    <div class="chart-row">
+      <!-- 方式一：title 属性 + #extra 放右上角操作 -->
+      <fac-card class="chart-card" title="图表一">
+        <!-- <template #extra>
+          <span class="chart-tip">点击柱子看控制台</span>
+        </template> -->
+        <div ref="chartRef1" class="charts"></div>
+      </fac-card>
+
+      <!-- 方式二：完全自定义标题，并覆盖内边距 -->
+      <fac-card class="chart-card" hoverable>
+        <template #header>
+          <span class="chart-title">图表二（自定义标题）</span>
+        </template>
+        <div ref="chartRef2" class="charts"></div>
+      </fac-card>
+      <fac-card> qqwqw <fac-card> qqwqw </fac-card> </fac-card>
     </div>
-  </fac-div>
+  </facLayout>
 </template>
 <style scoped>
-.charts {
+.chart-row {
+  display: flex;
+  gap: 16px;
+}
+
+.chart-card {
   width: 30%;
+}
+
+.charts {
+  width: 100%;
   height: 304px;
-  background: var(--cpt-panel-bg);
+  padding: 16px 18px;
+}
+
+.chart-tip {
+  font-size: 12px;
+  color: var(--cpt-muted);
+}
+
+.chart-title {
+  color: var(--cpt-strong);
+  font-weight: 600;
 }
 </style>
