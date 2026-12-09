@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import { onMounted, watch } from "vue";
+import { chart } from "./mixin/chart";
+import { useThemeStore } from "@/store/theme"; //日夜切换
+import { useECharts } from "@/hooks/useECharts";
+const themeStore = useThemeStore();
 import facLayout from "@/components/fac-layout.vue";
+import FacCard from "@/components/fac-card.vue";
 const inspectionData = [
   {
     item: "结构梁柱巡检",
@@ -104,6 +110,44 @@ const issueData = [
 const loadList = () => {
   console.log("加载数据");
 };
+const { chartRef: chartRef1, render: render1 } = useECharts({
+  onEvents: {
+    click: (params) => {
+      console.log(
+        "图1点击:",
+        params.seriesName,
+        params.name,
+        params.value,
+        params.dataIndex,
+      );
+    },
+  },
+});
+const { chartRef: chartRef2, render: render2 } = useECharts({
+  onEvents: {
+    click: (params) => {
+      console.log(
+        "图2点击:",
+        params.seriesName,
+        params.name,
+        params.value,
+        params.dataIndex,
+      );
+    },
+  },
+});
+const getchartdata = async () => {
+  console.log("11111111111111  ----->  ", 11111111111111);
+  const { option, option2 } = await chart();
+  render1(option);
+  render2(option2);
+};
+
+watch(
+  () => themeStore.mode,
+  () => getchartdata(),
+);
+onMounted(() => getchartdata());
 </script>
 
 <template>
@@ -127,12 +171,12 @@ const loadList = () => {
 
       <!-- KPI 卡片 -->
       <div class="kpi-row">
-        <div class="kpi-card">
+        <FacCard hoverable class="kpi-card">
           <div class="kpi-label">建筑状态得分</div>
           <div class="kpi-value kpi-value--orange">87.6</div>
           <div class="kpi-desc">专业模块加权汇总 | 状态：良好</div>
-        </div>
-        <div class="kpi-card">
+        </FacCard>
+        <FacCard hoverable class="kpi-card">
           <div class="kpi-label">异常完成率</div>
           <div class="kpi-value kpi-value--strong">78%</div>
           <div class="kpi-desc">关闭 18 / 异常 23</div>
@@ -141,86 +185,82 @@ const loadList = () => {
             <span class="kpi-tag kpi-tag--orange">P2 7/9</span>
             <span class="kpi-tag kpi-tag--green">P3 8/10</span>
           </div>
-        </div>
-        <div class="kpi-card">
+        </FacCard>
+        <FacCard hoverable class="kpi-card">
           <div class="kpi-label">点检完成率</div>
           <div class="kpi-value kpi-value--strong">92%</div>
           <div class="kpi-desc">完成 116 / 应检 126</div>
-        </div>
-        <div class="kpi-card">
+        </FacCard>
+        <FacCard hoverable class="kpi-card">
           <div class="kpi-label">逾期任务</div>
           <div class="kpi-value kpi-value--orange">3</div>
           <div class="kpi-desc">最长逾期 5 天</div>
-        </div>
-        <div class="kpi-card">
+        </FacCard>
+        <FacCard hoverable class="kpi-card">
           <div class="kpi-label">当月平均响应时长</div>
           <div class="kpi-value kpi-value--blue">1.8h</div>
           <div class="kpi-desc">目标 ≤ 2 小时 | 较上月下降 0.4h</div>
-        </div>
-        <div class="kpi-card">
+        </FacCard>
+        <FacCard hoverable class="kpi-card">
           <div class="kpi-label">当月平均关闭时长</div>
           <div class="kpi-value kpi-value--green">3.6d</div>
           <div class="kpi-desc">目标 ≤ 5 天 | P1 平均 1.2 天</div>
-        </div>
+        </FacCard>
       </div>
 
       <!-- 图表行 1 -->
       <div class="chart-row">
-        <div class="chart-card">
-          <div class="chart-title">当月异常响应时长 | P1 / P2 / P3</div>
-          <div class="chart-placeholder">
-            Bar Chart (P1: 0.6h/1h, P2: 1.8h/4h, P3: 3.2h/8h)
-          </div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title">当月异常关闭时长趋势</div>
-          <div class="chart-placeholder">Line Chart (1月-6月)</div>
-        </div>
+        <FacCard title="当月异常响应时长 | P1 / P2 / P3" class="chart-card">
+          <div ref="chartRef1" class="charts"></div>
+        </FacCard>
+        <FacCard title="当月异常关闭时长趋势" class="chart-card">
+          <div ref="chartRef2" class="charts"></div>
+        </FacCard>
       </div>
 
       <!-- 专业模块状态 -->
       <div class="section-title">专业模块状态</div>
       <div class="module-row">
-        <div class="module-card module-card--active">
+        <FacCard hoverable class="module-card module-card--active">
           <div class="module-name">主体结构</div>
           <div class="module-score module-score--green">91分</div>
           <div class="module-bar">
             <div class="module-bar__fill module-bar__fill--green"></div>
           </div>
           <div class="module-link">点击查看点检项目与评分</div>
-        </div>
-        <div class="module-card">
+        </FacCard>
+        <FacCard hoverable class="module-card">
           <div class="module-name">屋面与防水</div>
           <div class="module-score module-score--green">82分</div>
           <div class="module-bar">
             <div class="module-bar__fill module-bar__fill--green"></div>
           </div>
           <div class="module-link">点击查看点检项目与评分</div>
-        </div>
-        <div class="module-card">
+        </FacCard>
+        <FacCard hoverable class="module-card">
           <div class="module-name">地下管道</div>
           <div class="module-score module-score--green">86分</div>
           <div class="module-bar">
             <div class="module-bar__fill module-bar__fill--green"></div>
           </div>
           <div class="module-link">点击查看点检项目与评分</div>
-        </div>
-        <div class="module-card">
+        </FacCard>
+        <FacCard hoverable class="module-card">
           <div class="module-name">室内构件</div>
           <div class="module-score module-score--green">89分</div>
           <div class="module-bar">
             <div class="module-bar__fill module-bar__fill--green"></div>
           </div>
           <div class="module-link">点击查看点检项目与评分</div>
-        </div>
-        <div class="module-card">
+        </FacCard>
+        <FacCard hoverable class="module-card">
           <div class="module-name">符合性报告</div>
           <div class="module-score module-score--green">90分</div>
           <div class="module-bar">
             <div class="module-bar__fill module-bar__fill--green"></div>
           </div>
           <div class="module-link">点击查看点检项目与评分</div>
-        </div>
+        </FacCard>
       </div>
 
       <!-- 检查项目明细 -->
@@ -294,14 +334,12 @@ const loadList = () => {
 
       <!-- 底部两个统计图 -->
       <div class="chart-row chart-row--bottom">
-        <div class="chart-card">
-          <div class="chart-title">巡检负责人 | 任务统计</div>
+        <FacCard title="巡检负责人 | 任务统计" class="chart-card">
           <div class="chart-placeholder">Horizontal Bar Chart (6 位负责人)</div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-title">异常问题负责人 | 任务统计</div>
+        </FacCard>
+        <FacCard title="异常问题负责人 | 任务统计" class="chart-card">
           <div class="chart-placeholder">Bar Chart (6 位负责人)</div>
-        </div>
+        </FacCard>
       </div>
 
       <div class="dash-footer">

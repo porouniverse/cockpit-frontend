@@ -55,10 +55,8 @@
   margin-bottom: 16px;
 }
 
+/* 已替换为 FacCard，下面只留内容内边距和激活态 */
 .kpi-card {
-  background: var(--cpt-panel-bg);
-  border: 1px solid var(--cpt-border);
-  border-radius: 6px;
   padding: 14px 16px;
 }
 
@@ -131,20 +129,17 @@
 }
 
 .chart-card {
-  background: var(--cpt-panel-bg);
-  border: 1px solid var(--cpt-border);
-  border-radius: 6px;
-  padding: 14px 16px;
+  padding: 0;
 }
 
-.chart-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--cpt-strong);
-  margin-bottom: 12px;
+/* 真实图表容器：跟原 placeholder 高度一致 */
+.charts {
+  margin: 4px 12px 12px;
+  height: 240px;
 }
 
 .chart-placeholder {
+  margin: 0 16px 16px;
   height: 240px;
   background: var(--cpt-placeholder-bg);
   border: 1px dashed var(--cpt-border);
@@ -173,9 +168,6 @@
 }
 
 .module-card {
-  background: var(--cpt-panel-bg);
-  border: 1px solid var(--cpt-border);
-  border-radius: 6px;
   padding: 14px 16px;
 }
 
