@@ -55,7 +55,7 @@ const tabs = useTabsStore();
 .content {
   width: auto;
   height: 100%;
-  /* padding: 8px; */
+  padding: 8px;
   overflow-y: scroll;
   /* 切换动画有 15px 横向位移，避免撑出横向滚动条 */
   overflow-x: hidden;

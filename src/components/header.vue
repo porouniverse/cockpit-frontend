@@ -5,7 +5,10 @@
       <div class="brand">
         <img class="logo" src="../assets/img/logo.svg" alt="" />
       </div>
-      <div class="web-title">Fac驾驶舱</div>
+      <div class="web-title">
+        <span class="web-title__name">Fac驾驶舱</span>
+        <span class="web-title__sub">Operation Cockpit</span>
+      </div>
       <div
         class="collapse-btn"
         v-show="layout.sidebarVisible"
@@ -54,30 +57,36 @@
             <el-icon :size="20"><Refresh /></el-icon>
           </el-tooltip>
         </div>
-        <!-- 用户头像 -->
-        <el-avatar class="user-avator" :size="30" :src="imgurl" />
-        <!-- 用户名下拉菜单 -->
-        <el-dropdown class="user-name" trigger="click" @command="handleCommand">
-          <span class="el-dropdown-link">
-            {{ username }}
-            <el-icon class="el-icon--right">
-              <arrow-down />
-            </el-icon>
-          </span>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="user">个人中心</el-dropdown-item>
-              <el-dropdown-item divided command="loginout"
-                >退出登录</el-dropdown-item
-              >
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
         <!-- 界面设置 -->
         <div class="btn-icon" @click="settingsVisible = true">
           <el-tooltip effect="dark" content="界面设置" placement="bottom">
             <el-icon :size="20"><Setting /></el-icon>
           </el-tooltip>
+        </div>
+        <span class="header-divider"></span>
+        <!-- 用户区 -->
+        <div class="user-block">
+          <el-avatar class="user-avator" :size="30" :src="imgurl" />
+          <el-dropdown
+            class="user-name"
+            trigger="click"
+            @command="handleCommand"
+          >
+            <span class="el-dropdown-link">
+              {{ username }}
+              <el-icon class="el-icon--right">
+                <arrow-down />
+              </el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="user">个人中心</el-dropdown-item>
+                <el-dropdown-item divided command="loginout"
+                  >退出登录</el-dropdown-item
+                >
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
       </div>
     </div>
@@ -87,6 +96,7 @@
       direction="rtl"
       size="300px"
       class="settings-drawer"
+      append-to-body
     >
       <div class="setting-section">主题</div>
       <div class="setting-row">
@@ -206,103 +216,136 @@ onBeforeUnmount(() => {
 <style scoped>
 .header {
   position: relative;
+  z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
   box-sizing: border-box;
   width: 100%;
   height: 70px;
+  padding: 0 24px 0 20px;
   color: var(--header-text-color);
-  /* 底色：主题头部色向右过渡出一点主色，比纯色更有层次 */
-  background: linear-gradient(
-    90deg,
-    var(--header-bg-color) 0%,
-    color-mix(in srgb, var(--header-bg-color) 82%, var(--el-color-primary)) 100%
-  );
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  /* 半透明底 + 模糊 + 右侧主色微光，比整条大渐变更轻 */
+  background:
+    radial-gradient(
+      640px 140px at 82% -60%,
+      color-mix(in srgb, var(--el-color-primary) 20%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--header-bg-color) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(1.25);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--header-text-color) 8%, transparent);
+  box-shadow: 0 12px 32px -28px rgba(0, 0, 0, 0.55);
 }
 
-/* 底部主色光带：两端淡出，作为头部和内容区的分隔线 */
+/* 底边主色细线：两端淡出 */
 .header::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 2px;
+  bottom: -1px;
+  height: 1px;
   background: linear-gradient(
     90deg,
     transparent,
-    var(--el-color-primary) 30%,
-    var(--el-color-primary) 70%,
+    color-mix(in srgb, var(--el-color-primary) 55%, transparent) 30%,
+    color-mix(in srgb, var(--el-color-primary) 55%, transparent) 70%,
     transparent
   );
-  opacity: 0.6;
   pointer-events: none;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 20px;
+  gap: 14px;
   height: 100%;
 }
 
-/* logo 底座：半透明玻璃块，深浅头部主题都能衬托彩色 logo */
+/* logo 底座：浅玻璃块 + 主色微光 */
 .brand {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--header-text-color) 10%, transparent);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--header-text-color) 14%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--header-text-color) 14%, transparent),
+    color-mix(in srgb, var(--header-text-color) 5%, transparent)
+  );
+  box-shadow:
+    inset 0 0 0 1px
+      color-mix(in srgb, var(--header-text-color) 12%, transparent),
+    0 10px 20px -14px
+      color-mix(in srgb, var(--el-color-primary) 85%, transparent);
 }
 
 .logo {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 .web-title {
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: 1px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.web-title__name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.web-title__sub {
+  margin-top: 3px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.45;
+  white-space: nowrap;
 }
 
 .collapse-btn {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border-radius: 11px;
   cursor: pointer;
-  opacity: 0.85;
+  opacity: 0.8;
   font-size: 18px;
   transition:
     background 0.2s ease,
-    opacity 0.2s ease;
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .collapse-btn:hover {
   opacity: 1;
-  background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
+  background: color-mix(in srgb, var(--header-text-color) 10%, transparent);
+  transform: translateY(-1px);
 }
 
 .header-right {
-  float: right;
-  padding-right: 50px;
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
 .header-user-con {
   display: flex;
-  height: 70px;
+  height: 100%;
   align-items: center;
+  gap: 2px;
 }
 
 .btn-icon {
@@ -310,10 +353,10 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin: 0 4px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  margin: 0 2px;
+  border-radius: 11px;
   color: var(--header-text-color);
   font-size: 19px;
   cursor: pointer;
@@ -323,8 +366,39 @@ onBeforeUnmount(() => {
 }
 
 .btn-icon:hover {
-  background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
+  background: color-mix(in srgb, var(--header-text-color) 10%, transparent);
   transform: translateY(-1px);
+}
+
+.btn-icon:active {
+  transform: scale(0.94);
+}
+
+.btn-icon:focus-visible {
+  outline: 2px solid
+    color-mix(in srgb, var(--el-color-primary) 65%, transparent);
+  outline-offset: 1px;
+}
+
+/* 工具栏与用户区之间的竖线 */
+.header-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 12px;
+  background: color-mix(in srgb, var(--header-text-color) 14%, transparent);
+}
+
+/* 用户区整块可点的胶囊，hover 时轻提亮 */
+.user-block {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px 3px 0;
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+.user-block:hover {
+  background: color-mix(in srgb, var(--header-text-color) 7%, transparent);
 }
 
 /* 刷新中的按钮：图标持续旋转，避免重复点击 */
@@ -345,8 +419,8 @@ onBeforeUnmount(() => {
 /* 未读角标：轻微扩散呼吸动画 */
 .btn-bell-badge {
   position: absolute;
-  right: 6px;
-  top: 6px;
+  right: 7px;
+  top: 7px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -365,23 +439,25 @@ onBeforeUnmount(() => {
 }
 
 .user-avator {
-  margin: 0 10px 0 16px;
+  margin: 0 10px 0 12px;
   box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--el-color-primary) 60%, transparent);
+    color-mix(in srgb, var(--el-color-primary) 55%, transparent);
 }
 
 .el-dropdown-link {
   display: flex;
   align-items: center;
-  padding: 6px 12px;
-  border-radius: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
   color: var(--header-text-color);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 .el-dropdown-link:hover {
-  background: color-mix(in srgb, var(--header-text-color) 12%, transparent);
+  background: color-mix(in srgb, var(--header-text-color) 8%, transparent);
 }
 
 .el-dropdown-menu__item {
