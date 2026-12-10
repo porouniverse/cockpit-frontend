@@ -8,7 +8,7 @@ import { MenuModule } from "@/types/menu";
 //         └── bb图表(菜单)     /bb
 const text: MenuModule = {
   enabled: true,
-  order: 8,
+  order: 11,
   type: "directory",
   title: "测试",
   icon: "PieChart",

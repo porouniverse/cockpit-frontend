@@ -205,8 +205,7 @@ const onSidebarTransitionEnd = (e: TransitionEvent) => {
   margin-right: 0;
 }
 
-.sidebar-el-menu.el-menu--collapse
-  :deep(.el-menu-item.is-active)::before {
+.sidebar-el-menu.el-menu--collapse :deep(.el-menu-item.is-active)::before {
   display: none;
 }
 </style>

@@ -11,7 +11,7 @@
       <el-tab-pane
         v-for="item in tabs.list"
         :key="item.path"
-        :label="item.title"
+        :label="tabLabel(item)"
         :name="item.path"
         @click="setTags(item)"
       ></el-tab-pane>
@@ -40,11 +40,18 @@
 import { ref, watch } from "vue";
 import { useTabsStore } from "../store/tabs";
 import { onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
+import { useTranslate } from "@/hooks/useTranslate";
 
 const route = useRoute();
 const router = useRouter();
 const activePath = ref(route.fullPath);
 const tabs = useTabsStore();
+const { t, te } = useTranslate();
+// 标签文案跟随菜单语言包，没有对应 key 时回退路由 meta.title
+const tabLabel = (item: { name?: string; title: string }) => {
+  const key = `sidebar.${item.name}`;
+  return item.name && te(key) ? t(key) : item.title;
+};
 // 设置标签
 const setTags = (route: any) => {
   const isExist = tabs.list.some((item) => {

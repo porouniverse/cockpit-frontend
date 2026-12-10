@@ -2,7 +2,7 @@ import { MenuModule } from '@/types/menu';
 
 const theme: MenuModule = {
     enabled: true,
-    order: 6,
+    order: 10,
     type: 'menu',
     icon: 'Brush',
     routes: [

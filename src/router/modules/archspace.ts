@@ -8,7 +8,7 @@ import { MenuModule } from "@/types/menu";
 //         └── bb图表(菜单)     /bb
 const archspace: MenuModule = {
   enabled: true,
-  order: 9,
+  order: 6,
   type: "directory",
   title: "建筑与空间",
   icon: "PieChart",
