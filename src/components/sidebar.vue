@@ -64,6 +64,8 @@ const onSidebarTransitionEnd = (e: TransitionEvent) => {
   width: 250px;
   overflow-y: auto;
   overflow-x: hidden;
+  /* 滚动条只隐藏视觉，仍可滚动 */
+  scrollbar-width: none;
   padding: 12px 10px;
   box-sizing: border-box;
   background: var(--sidebar-bg-color);
@@ -78,12 +80,7 @@ const onSidebarTransitionEnd = (e: TransitionEvent) => {
 }
 
 .sidebar::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebar::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--sidebar-text-color) 22%, transparent);
-  border-radius: 2px;
+  width: 0;
 }
 
 .sidebar-el-menu:not(.el-menu--collapse) {
@@ -183,15 +180,6 @@ const onSidebarTransitionEnd = (e: TransitionEvent) => {
 .sidebar-el-menu.el-menu--collapse :deep(.el-menu-tooltip__trigger) {
   padding: 0 !important;
   justify-content: center;
-}
-
-/* 折叠态：隐藏滚动条占位，图标列才能相对整条侧边栏居中 */
-.sidebar.is-collapse {
-  scrollbar-width: none;
-}
-
-.sidebar.is-collapse::-webkit-scrollbar {
-  width: 0;
 }
 
 /* 折叠态：图标居中，隐藏激活条 */
