@@ -30,3 +30,17 @@ export const fetchMockMenuPermissions = (username?: string) => {
   // "*" 通配：不做权限过滤，全部菜单放开；接真实接口后按账号返回标识即可
   return Promise.resolve({ code: 200, data: [{ name: "*" }] });
 };
+
+// export const fetchData = () => {
+//     return request({
+//         url: './mock/table.json',
+//         method: 'get'
+//     });
+// };
+
+// export const fetchUserData = () => {
+//     return request({
+//         url: './mock/user.json',
+//         method: 'get'
+//     });
+// };
