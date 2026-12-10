@@ -37,7 +37,10 @@ const tabs = useTabsStore();
 
 <style>
 .wrapper {
-  height: 100vh;
+  /* 跟随 autofit 拉伸后的 #app 高度（= 视口高 / 缩放比）。
+     写 100vh 会比 #app 矮，配合 overflow: hidden 会把内容区底部裁掉，
+     导致滚动条到底也看不到最底部 */
+  height: 100%;
   overflow: hidden;
 }
 .content-box {
@@ -50,11 +53,16 @@ const tabs = useTabsStore();
   transition: left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   background: var(--page-bg-color);
   overflow: hidden;
+  /* 纵向排：标签栏占自身高度，内容区吃剩下的高度，
+     避免内容区 100% 高 + 标签栏叠加后超出被裁掉 */
+  display: flex;
+  flex-direction: column;
 }
 
 .content {
   width: auto;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   padding: 8px;
   overflow-y: scroll;
   /* 切换动画有 15px 横向位移，避免撑出横向滚动条 */
