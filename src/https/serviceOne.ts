@@ -12,7 +12,7 @@ const service: AxiosInstance = axios.create({
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
-    token: "f06fce16-d7b0-49b4-88c8-f9d6cc79079d",
+    // token: "f06fce16-d7b0-49b4-88c8-f9d6cc79079d",
     vcheck: "true",
     "x-requested-with": "XMLHttpRequest",
   },
@@ -21,9 +21,13 @@ const service: AxiosInstance = axios.create({
 // 请求拦截：统一携带 token
 service.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const obj = JSON.parse(localStorage.getItem("user-info"));
+    console.log("obj  ----->  ", obj);
+    if (obj.upstream.token) {
+      // 后端约定使用自定义 token header（同 init 中注释写法）
+      config.headers.token = obj.upstream.token;
+      // 同时保留标准 Authorization，兼容网关/其他中间层
+      config.headers.Authorization = `Bearer ${obj.upstream.token}`;
     }
     return config;
   },
@@ -66,7 +70,7 @@ service.interceptors.response.use(
       case 401:
         message = "登录已过期，请重新登录";
         localStorage.removeItem("vuems_name");
-        window.location.href = "/#/login";
+        // window.location.href = "/#/login";
         break;
       case 403:
         message = "没有权限访问";

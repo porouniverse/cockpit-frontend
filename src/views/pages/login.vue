@@ -94,6 +94,7 @@ import { computed, ref, reactive } from "vue";
 import { useTabsStore } from "@/store/tabs";
 import { useMenuStore } from "@/store/menu";
 import { useThemeStore } from "@/store/theme";
+import { useUserStore } from "@/store/user";
 import { useTranslate } from "@/hooks/useTranslate";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -118,6 +119,7 @@ const param = reactive<LoginInfo>({
 
 // 登录页没有头部，自带一个日夜切换入口；以按钮为圆心播放主题过渡
 const themeStore = useThemeStore();
+const userStore = useUserStore();
 const { t, lang, toggleLang } = useTranslate();
 const isDark = computed(() => themeStore.mode === "dark");
 const toggleTheme = (event: MouseEvent) => {
@@ -149,12 +151,8 @@ const submitForm = (formEl: FormInstance | undefined) => {
       });
       console.log("res  ----->  ", res.data);
 
-      // 后续请求拦截器从 localStorage.token 取 token，拼 Authorization: Bearer
-      localStorage.setItem("token", res.data.token.value);
-      localStorage.setItem(
-        "vuems_name",
-        res.data.user.displayName || param.username,
-      );
+      // 拦截器从 localStorage.token 取 token；user store 同时持久化用户信息
+      userStore.setLogin(res.data);
 
       ElMessage.success("登录成功");
       //获取菜单

@@ -8,7 +8,10 @@ import { useLocaleStore } from "@/store/locale";
 import facLayout from "@/components/fac-layout.vue";
 import FacCard from "@/components/fac-card.vue";
 import { useECharts } from "@/hooks/useECharts";
+import { useUserStore } from "@/store/user";
 const themeStore = useThemeStore();
+
+const userinfo = useUserStore();
 
 // ---- i18n 示例：文字取自 locales/demo.ts ----
 const { t } = useI18n();
@@ -87,7 +90,10 @@ watch(
   () => themeStore.mode,
   () => getchartdata(),
 );
-onMounted(() => getchartdata());
+onMounted(() => {
+  getchartdata();
+  console.log(" userinfo ----->  ", userinfo.$state);
+});
 const refreshing = () => {
   console.log("1  ----->  ", 1);
 };
@@ -136,6 +142,38 @@ const refreshing = () => {
           {{ t("demo.username") }}: {{ name || "—" }} ·
           {{ t("demo.total", { n: 3 }) }}
         </p>
+      </div>
+    </fac-card>
+
+    <!-- 用户 store 示例：登录后写入，刷新页面从 localStorage 恢复 -->
+    <fac-card class="user-card" title="用户信息">
+      <div class="user-info">
+        <el-avatar :size="48" :src="userinfo.avatar || undefined">
+          {{ (userinfo.displayName || "U").slice(0, 1) }}
+        </el-avatar>
+        <div class="user-info__items">
+          <div class="user-info__item">
+            <span>姓名</span>{{ userinfo.displayName || "—" }}
+          </div>
+          <div class="user-info__item">
+            <span>工号</span>{{ userinfo.user?.userCode || "—" }}
+          </div>
+          <div class="user-info__item">
+            <span>账号类型</span>{{ userinfo.user?.accountType || "—" }}
+          </div>
+          <div class="user-info__item">
+            <span>用户 ID</span>{{ userinfo.user?.id ?? "—" }}
+          </div>
+          <div class="user-info__item">
+            <span>超级管理员</span>{{ userinfo.superAdmin ? "是" : "否" }}
+          </div>
+          <div class="user-info__item">
+            <span>角色</span>{{ userinfo.roles.join("、") || "—" }}
+          </div>
+          <div class="user-info__item">
+            <span>权限数</span>{{ userinfo.permissions.length }}
+          </div>
+        </div>
       </div>
     </fac-card>
   </facLayout>
@@ -198,6 +236,36 @@ const refreshing = () => {
 .i18n-demo__meta {
   margin-top: 12px;
   font-size: 13px;
+  color: var(--cpt-muted);
+}
+
+/* ---- 用户信息示例 ---- */
+.user-card {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.user-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.user-info__items {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px 24px;
+}
+
+.user-info__item {
+  font-size: 13px;
+  color: var(--cpt-strong);
+}
+
+.user-info__item span {
+  display: inline-block;
+  min-width: 72px;
   color: var(--cpt-muted);
 }
 </style>
