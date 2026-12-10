@@ -58,8 +58,17 @@ const router = createRouter({
   routes,
 });
 
+// 未登录也可访问的独立页面（登录/注册/重置密码/404）
+const publicPaths = standalone.map((route) => route.path);
+
 router.beforeEach((to, from, next) => {
   NProgress.start();
+
+  // 没 token 一律弹回登录页，避免停留在无数据的受保护页面
+  if (!localStorage.getItem("token") && !publicPaths.includes(to.path)) {
+    NProgress.done();
+    return next("/login");
+  }
 
   // 只约束菜单路由；登录/注册/404 等 standalone 页面不参与
   const menuStore = useMenuStore();

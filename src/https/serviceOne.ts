@@ -22,7 +22,6 @@ const service: AxiosInstance = axios.create({
 service.interceptors.request.use(
   (config) => {
     const obj = JSON.parse(localStorage.getItem("user-info"));
-    console.log("obj  ----->  ", obj);
     if (obj.upstream.token) {
       // 后端约定使用自定义 token header（同 init 中注释写法）
       config.headers.token = obj.upstream.token;
