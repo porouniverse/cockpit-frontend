@@ -37,7 +37,6 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   (response: AxiosResponse) => {
     const res = response.data;
-    console.log("res11111  ----->  ", res);
 
     // 非标准 JSON（文件流等）直接返回
     if (res instanceof Blob || res instanceof ArrayBuffer) {

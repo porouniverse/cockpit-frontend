@@ -142,18 +142,22 @@ const login = ref<FormInstance>();
 const submitForm = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.validate(async (valid: boolean) => {
-    console.log("param.value  ----->  ", param);
     if (valid) {
-      console.log("111  ----->  ", 111);
-
       const res = await faccockpitlogin({
         userCode: param.username,
         password: param.password,
       });
-      console.log("res  ----->  ", res);
-      return;
+      console.log("res  ----->  ", res.data);
+
+      // 后续请求拦截器从 localStorage.token 取 token，拼 Authorization: Bearer
+      localStorage.setItem("token", res.data.token.value);
+      localStorage.setItem(
+        "vuems_name",
+        res.data.user.displayName || param.username,
+      );
+
       ElMessage.success("登录成功");
-      localStorage.setItem("vuems_name", param.username);
+      //获取菜单
       await menuStore.loadMenus(param.username);
       router.push(menuStore.firstPath);
       if (checked.value) {
