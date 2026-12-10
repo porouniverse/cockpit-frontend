@@ -34,6 +34,8 @@ export const useTabsStore = defineStore('tabs', {
 			this.list = data;
 		},
 		closeCurrentTag(data: any) {
+			// 只剩一个标签时不可关闭
+			if (this.list.length <= 1) return;
 			for (let i = 0, len = this.list.length; i < len; i++) {
 				const item = this.list[i];
 				if (item.path === data.$route.fullPath) {
