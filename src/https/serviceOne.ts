@@ -21,10 +21,11 @@ const service: AxiosInstance = axios.create({
 // 请求拦截：统一携带 token
 service.interceptors.request.use(
   (config) => {
-    const obj = JSON.parse(localStorage.getItem("user-info"));
-    if (obj.upstream.token) {
+    const info = JSON.parse(localStorage.getItem("user-info") || "null");
+    const upstreamToken = info?.upstream?.token;
+    if (upstreamToken) {
       // 后端约定使用自定义 token header（同 init 中注释写法）
-      config.headers.token = obj.upstream.token;
+      config.headers.token = upstreamToken;
       // 同时保留标准 Authorization，兼容网关/其他中间层
       // config.headers.Authorization = `Bearer ${obj.upstream.token}`;
     }

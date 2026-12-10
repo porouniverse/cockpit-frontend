@@ -9,6 +9,8 @@ import facLayout from "@/components/fac-layout.vue";
 import FacCard from "@/components/fac-card.vue";
 import { useECharts } from "@/hooks/useECharts";
 import { useUserStore } from "@/store/user";
+import { faccockpitPermissionPage } from "@/api/login";
+
 const themeStore = useThemeStore();
 
 const userinfo = useUserStore();
@@ -97,6 +99,13 @@ onMounted(() => {
 const refreshing = () => {
   console.log("1  ----->  ", 1);
 };
+const getPermissionPage = async () => {
+  const res = await faccockpitPermissionPage({
+    pageNum: 1,
+    pageSize: 10,
+  });
+  console.log(" res ----->  ", res);
+};
 </script>
 
 <template>
@@ -131,7 +140,7 @@ const refreshing = () => {
             class="i18n-demo__input"
             :placeholder="t('demo.usernamePlaceholder')"
           />
-          <el-button type="primary" @click="sayHello">
+          <el-button type="primary" @click="getPermissionPage">
             {{ t("demo.submit") }}
           </el-button>
           <el-button @click="localeStore.toggleLang()">

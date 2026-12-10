@@ -180,7 +180,8 @@ import { faccockpitlogout } from "@/api/login";
 const userStore = useUserStore();
 const { t, lang, toggleLang } = useTranslate();
 
-const imgurl = userStore.$state.info.user.avatar; // 用户头像
+// 头像取 store getter：user-info 缺失（如 token 失效/登出）时返回空，不会让 setup 崩掉
+const imgurl = computed(() => userStore.avatar);
 
 const username: string | null = localStorage.getItem("vuems_name");
 const message: number = 2;

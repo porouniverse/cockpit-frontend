@@ -16,3 +16,7 @@ export const faccockpitlogin = (data?: Record<string, any>) => {
 export const faccockpitlogout = (data?: Record<string, any>) => {
   return faccockpit.post("/v1/auth/logout", data, {});
 };
+// 登出
+export const faccockpitPermissionPage = (data?: Record<string, any>) => {
+  return faccockpit.post("/v1/admin/cptFrontendMenu/page", data, {});
+};
