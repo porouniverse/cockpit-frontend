@@ -1,7 +1,3 @@
-//测试 接口基地址
-export const serviceOne_BASE_URL =
-  "https://service-one-prod.jblapps.com:7071/api"; //serviceOne
-export const faccockpit_BASE_URL = "http://10.114.160.30:8899"; // faccockpitWeb
-
-//生产 接口基地址
-// export const BASE_URL = "https://service-one-prod.jblapps.com:7071/api";
+// 接口基地址按环境区分，见根目录 .env.development / .env.production
+export const serviceOne_BASE_URL = import.meta.env.VITE_SERVICE_ONE_BASE_URL;
+export const faccockpit_BASE_URL = import.meta.env.VITE_FACCOCKPIT_BASE_URL;

@@ -142,11 +142,16 @@ const login = ref<FormInstance>();
 const submitForm = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.validate(async (valid: boolean) => {
+    console.log("param.value  ----->  ", param);
     if (valid) {
-      // console.log("111  ----->  ", 111);
-      // const res = await faccockpitlogin(param);
-      // console.log("res  ----->  ", res);
-      // return;
+      console.log("111  ----->  ", 111);
+
+      const res = await faccockpitlogin({
+        userCode: param.username,
+        password: param.password,
+      });
+      console.log("res  ----->  ", res);
+      return;
       ElMessage.success("登录成功");
       localStorage.setItem("vuems_name", param.username);
       await menuStore.loadMenus(param.username);

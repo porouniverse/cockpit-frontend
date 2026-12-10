@@ -30,7 +30,7 @@ export default defineConfig({
     port: 8081,
     proxy: {
       "/api": {
-        target: "https://service-one-prod.jblapps.com:7071",
+        target: "http://10.114.160.30:8899",
         changeOrigin: true,
         secure: false,
       },

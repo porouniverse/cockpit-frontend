@@ -37,20 +37,23 @@ service.interceptors.request.use(
 service.interceptors.response.use(
   (response: AxiosResponse) => {
     const res = response.data;
+    console.log("res11111  ----->  ", res);
 
     // 非标准 JSON（文件流等）直接返回
     if (res instanceof Blob || res instanceof ArrayBuffer) {
       return res;
     }
 
-    if (res.code && res.code !== 200) {
-      ElMessage.error(res.msg || "请求失败");
+    // 该服务以 code === 0 表示成功，失败文案字段是 message
+    if (res.code !== 0) {
+      const message = res.message || "请求失败";
+      ElMessage.error(message);
 
       if (res.code === 401) {
         localStorage.removeItem("vuems_name");
-        window.location.href = "/#/login";
+        window.location.href = "/login";
       }
-      return Promise.reject(new Error(res.msg || "Error"));
+      return Promise.reject(new Error(message));
     }
 
     return res;
@@ -59,33 +62,42 @@ service.interceptors.response.use(
     console.error("[faccockpit response error]", error);
 
     const status = error.response?.status;
-    let message = "网络异常，请稍后重试";
+    const data = error.response?.data as
+      | { code?: number; message?: string }
+      | undefined;
+    const isLogin = (error.config?.url || "").includes("/v1/auth/login");
 
-    switch (status) {
-      case 401:
-        message = "登录已过期，请重新登录";
-        localStorage.removeItem("vuems_name");
-        window.location.href = "/#/login";
-        break;
-      case 403:
-        message = "没有权限访问";
-        break;
-      case 404:
-        message = "请求的资源不存在";
-        break;
-      case 500:
-        message = "服务器内部错误";
-        break;
-      case 502:
-        message = "网关错误";
-        break;
-      case 503:
-        message = "服务不可用";
-        break;
-      default:
-        if (error.message.includes("timeout")) {
-          message = "请求超时，请检查网络";
-        }
+    // 业务错误（4xx 带 message）优先使用服务端文案，如「账号或密码错误」
+    let message = data?.message || "";
+
+    if (!message) {
+      switch (status) {
+        case 403:
+          message = "没有权限访问";
+          break;
+        case 404:
+          message = "请求的资源不存在";
+          break;
+        case 500:
+          message = "服务器内部错误";
+          break;
+        case 502:
+          message = "网关错误";
+          break;
+        case 503:
+          message = "服务不可用";
+          break;
+        default:
+          message = error.message.includes("timeout")
+            ? "请求超时，请检查网络"
+            : "网络异常，请稍后重试";
+      }
+    }
+
+    // 登录接口自身的 401 是账号密码错误，不能清登录态、不能跳登录页
+    if (status === 401 && !isLogin) {
+      localStorage.removeItem("vuems_name");
+      window.location.href = "/login";
     }
 
     ElMessage.error(message);
