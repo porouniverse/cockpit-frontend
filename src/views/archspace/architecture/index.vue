@@ -6,6 +6,7 @@ import { useECharts } from "@/hooks/useECharts";
 const themeStore = useThemeStore();
 import facLayout from "@/components/fac-layout.vue";
 import FacCard from "@/components/fac-card.vue";
+import FacTable from "@/components/module/fac-table.vue";
 const inspectionData = [
   {
     item: "结构梁柱巡检",
@@ -265,19 +266,21 @@ onMounted(() => getchartdata());
 
       <!-- 检查项目明细 -->
       <div class="section-title">主体结构 | 检查项目明细</div>
-      <el-table :data="inspectionData" size="small" class="dash-table">
-        <el-table-column prop="item" label="检查项目" min-width="120" />
-        <el-table-column prop="cycle" label="周期" width="80" />
-        <el-table-column label="检查状态" width="100">
-          <template #default="{ row }">
-            <span :class="['badge', `badge--${row.statusType}`]">{{
-              row.status
-            }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="score" label="自动得分" width="80" />
-        <el-table-column prop="standard" label="判定标准" min-width="260" />
-      </el-table>
+      <FacCard style="padding: 6px">
+        <FacTable :data="inspectionData" size="small">
+          <el-table-column prop="item" label="检查项目" min-width="120" />
+          <el-table-column prop="cycle" label="周期" width="80" />
+          <el-table-column label="检查状态" width="100">
+            <template #default="{ row }">
+              <span :class="['badge', `badge--${row.statusType}`]">{{
+                row.status
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="score" label="自动得分" width="80" />
+          <el-table-column prop="standard" label="判定标准" min-width="260" />
+        </FacTable>
+      </FacCard>
 
       <!-- 异常事务跟进清单 -->
       <div class="section-title">异常事务跟进清单</div>
@@ -309,28 +312,34 @@ onMounted(() => getchartdata());
         <span class="list-toolbar__hint">显示全部事务</span>
       </div>
 
-      <el-table :data="issueData" size="small" class="dash-table">
-        <el-table-column prop="id" label="序号" width="60" />
-        <el-table-column prop="owner" label="负责人" width="80" />
-        <el-table-column prop="desc" label="问题描述" min-width="220" />
-        <el-table-column prop="solution" label="解决方案" min-width="220" />
-        <el-table-column prop="startedAt" label="发生时间" width="140" />
-        <el-table-column prop="finishedAt" label="完成时间" width="140" />
-        <el-table-column label="状态" width="100">
-          <template #default="{ row }">
-            <span :class="['badge', `badge--${row.statusType}`]">{{
-              row.status
-            }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="备注" width="120">
-          <template #default="{ row }">
-            <span :class="['badge', `badge--${row.noteType}`]">{{
-              row.note
-            }}</span>
-          </template>
-        </el-table-column>
-      </el-table>
+      <FacCard style="padding: 6px">
+        <FacTable
+          :data="issueData"
+          size="small"
+          style="width: 100%; height: 300px"
+        >
+          <el-table-column prop="id" label="序号" width="60" />
+          <el-table-column prop="owner" label="负责人" width="80" />
+          <el-table-column prop="desc" label="问题描述" min-width="220" />
+          <el-table-column prop="solution" label="解决方案" min-width="220" />
+          <el-table-column prop="startedAt" label="发生时间" width="140" />
+          <el-table-column prop="finishedAt" label="完成时间" width="140" />
+          <el-table-column label="状态" width="100">
+            <template #default="{ row }">
+              <span :class="['badge', `badge--${row.statusType}`]">{{
+                row.status
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="备注" width="120">
+            <template #default="{ row }">
+              <span :class="['badge', `badge--${row.noteType}`]">{{
+                row.note
+              }}</span>
+            </template>
+          </el-table-column>
+        </FacTable>
+      </FacCard>
 
       <!-- 底部两个统计图 -->
       <div class="chart-row chart-row--bottom">

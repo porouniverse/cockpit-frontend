@@ -4,7 +4,7 @@
       <el-icon v-if="item.icon">
         <component :is="item.icon"></component>
       </el-icon>
-      <span>{{ item.title }}</span>
+      <span>{{ label }}</span>
     </template>
     <sidebar-item
       v-for="child in item.children"
@@ -16,12 +16,21 @@
     <el-icon v-if="item.icon">
       <component :is="item.icon"></component>
     </el-icon>
-    <template #title>{{ item.title }}</template>
+    <template #title>{{ label }}</template>
   </el-menu-item>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+import { useTranslate } from "@/hooks/useTranslate";
 import type { MenuItem } from "@/types/menu";
 
-defineProps<{ item: MenuItem }>();
+const props = defineProps<{ item: MenuItem }>();
+
+const { t, te } = useTranslate();
+// 菜单文案优先取 sidebar 语言包；没有对应 key 的菜单回退为配置里的 title
+const label = computed(() => {
+  const key = `sidebar.${props.item.id}`;
+  return te(key) ? t(key) : props.item.title;
+});
 </script>

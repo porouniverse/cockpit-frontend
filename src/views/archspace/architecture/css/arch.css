@@ -328,28 +328,3 @@
   padding: 16px 0;
 }
 
-/* el-table 深色覆盖 */
-.dash-table {
-  background: transparent;
-  margin-bottom: 16px;
-}
-
-.dash-table :deep(.el-table__inner-wrapper::before) {
-  background: var(--cpt-border);
-}
-
-.dash-table :deep(th.el-table__cell) {
-  background: var(--cpt-table-head-bg);
-  color: var(--cpt-muted);
-  border-bottom: 1px solid var(--cpt-border);
-}
-
-.dash-table :deep(td.el-table__cell) {
-  background: var(--cpt-panel-bg);
-  color: var(--cpt-table-text);
-  border-bottom: 1px solid var(--cpt-border);
-}
-
-.dash-table :deep(.el-table__row:hover > td.el-table__cell) {
-  background: var(--cpt-table-hover-bg) !important;
-}

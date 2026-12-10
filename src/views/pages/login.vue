@@ -21,9 +21,9 @@
         class="theme-toggle"
         type="button"
         :title="t('login.switchLang')"
-        @click="localeStore.toggleLang()"
+        @click="toggleLang()"
       >
-        <span class="lang-mark">{{ localeStore.lang === "en" ? "中" : "EN" }}</span>
+        <span class="lang-mark">{{ lang === "en" ? "中" : "EN" }}</span>
       </button>
     </div>
 
@@ -65,9 +65,9 @@
             v-model="checked"
             :label="t('login.remember')"
           />
-          <el-link type="primary" @click="$router.push('/reset-pwd')"
-            >{{ t("login.forgot") }}</el-link
-          >
+          <!-- <el-link type="primary" @click="$router.push('/reset-pwd')">{{
+            t("login.forgot")
+          }}</el-link> -->
         </div>
         <el-button
           class="login-btn"
@@ -91,11 +91,10 @@
 
 <script setup lang="ts">
 import { computed, ref, reactive } from "vue";
-import { useI18n } from "vue-i18n";
 import { useTabsStore } from "@/store/tabs";
 import { useMenuStore } from "@/store/menu";
 import { useThemeStore } from "@/store/theme";
-import { useLocaleStore } from "@/store/locale";
+import { useTranslate } from "@/hooks/useTranslate";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
@@ -118,8 +117,7 @@ const param = reactive<LoginInfo>({
 
 // 登录页没有头部，自带一个日夜切换入口；以按钮为圆心播放主题过渡
 const themeStore = useThemeStore();
-const localeStore = useLocaleStore();
-const { t } = useI18n();
+const { t, lang, toggleLang } = useTranslate();
 const isDark = computed(() => themeStore.mode === "dark");
 const toggleTheme = (event: MouseEvent) => {
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -215,8 +213,7 @@ html.dark .login-bg {
   --lg-card-bg: rgba(255, 255, 255, 0.06);
   --lg-card-border: rgba(255, 255, 255, 0.1);
   --lg-card-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --lg-title-a: #60a5fa;
   --lg-title-b: #22d3ee;
   --lg-muted: #94a3b8;

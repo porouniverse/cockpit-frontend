@@ -72,6 +72,7 @@ declare module '@vue/runtime-core' {
     FacCard: typeof import('./src/components/fac-card.vue')['default']
     FacDiv: typeof import('./src/components/fac-div.vue')['default']
     FacLayout: typeof import('./src/components/fac-layout.vue')['default']
+    FacTable: typeof import('./src/components/module/fac-table.vue')['default']
     Header: typeof import('./src/components/header.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

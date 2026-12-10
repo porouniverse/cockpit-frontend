@@ -6,8 +6,8 @@
         <img class="logo" src="../assets/img/logo.svg" alt="" />
       </div>
       <div class="web-title">
-        <span class="web-title__name">Fac驾驶舱</span>
-        <span class="web-title__sub">Operation Cockpit</span>
+        <span class="web-title__name">{{ t("header.title") }}</span>
+        <span class="web-title__sub">{{ t("header.subtitle") }}</span>
       </div>
       <div
         class="collapse-btn"
@@ -23,39 +23,50 @@
       </div>
     </div>
     <div class="header-right">
+      <!-- 实时时间 -->
+      <div class="header-clock">
+        <span class="header-clock__date">{{ clockDate }}</span>
+        <span class="header-clock__time">{{ clockTime }}</span>
+      </div>
+      <span class="header-divider"></span>
       <div class="header-user-con">
-        <div class="btn-icon" @click="localeStore.toggleLang()">
+        <div class="btn-icon" @click="toggleLang()">
           <el-tooltip
             effect="dark"
-            :content="
-              localeStore.lang === 'en' ? '切换为中文' : 'Switch to English'
-            "
+            :content="t('header.switchLang')"
             placement="bottom"
           >
-            <span class="lang-switch">{{
-              localeStore.lang === "en" ? "中" : "EN"
-            }}</span>
+            <span class="lang-switch">{{ lang === "en" ? "中" : "EN" }}</span>
           </el-tooltip>
         </div>
         <div class="btn-icon" @click="router.push('/theme')">
-          <el-tooltip effect="dark" content="设置主题" placement="bottom">
+          <el-tooltip
+            effect="dark"
+            :content="t('header.theme')"
+            placement="bottom"
+          >
             <el-icon :size="20"><Brush /></el-icon>
           </el-tooltip>
         </div>
-        <div class="btn-icon" @click="router.push('/ucenter')">
+        <!-- 消息中心 -->
+        <!-- <div class="btn-icon" @click="router.push('/ucenter')">
           <el-tooltip
             effect="dark"
-            :content="message ? `有${message}条未读消息` : `消息中心`"
+            :content="
+              message ? t('header.unread', { n: message }) : t('header.messages')
+            "
             placement="bottom"
           >
             <el-icon :size="20"><Bell /></el-icon>
           </el-tooltip>
           <span class="btn-bell-badge" v-if="message"></span>
-        </div>
+        </div> -->
         <div class="btn-icon" @click="setFullScreen">
           <el-tooltip
             effect="dark"
-            :content="isFullScreen ? '退出全屏' : '全屏'"
+            :content="
+              isFullScreen ? t('header.exitFullscreen') : t('header.fullscreen')
+            "
             placement="bottom"
           >
             <el-icon :size="20"><FullScreen /></el-icon>
@@ -66,13 +77,21 @@
           :class="{ 'is-loading': refreshing }"
           @click="refreshPage"
         >
-          <el-tooltip effect="dark" content="刷新页面" placement="bottom">
+          <el-tooltip
+            effect="dark"
+            :content="t('header.refresh')"
+            placement="bottom"
+          >
             <el-icon :size="20"><Refresh /></el-icon>
           </el-tooltip>
         </div>
         <!-- 界面设置 -->
         <div class="btn-icon" @click="settingsVisible = true">
-          <el-tooltip effect="dark" content="界面设置" placement="bottom">
+          <el-tooltip
+            effect="dark"
+            :content="t('header.settings')"
+            placement="bottom"
+          >
             <el-icon :size="20"><Setting /></el-icon>
           </el-tooltip>
         </div>
@@ -93,10 +112,12 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="user">个人中心</el-dropdown-item>
-                <el-dropdown-item divided command="loginout"
-                  >退出登录</el-dropdown-item
-                >
+                <el-dropdown-item command="user">{{
+                  t("header.profile")
+                }}</el-dropdown-item>
+                <el-dropdown-item divided command="loginout">{{
+                  t("header.logout")
+                }}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -105,38 +126,40 @@
     </div>
     <el-drawer
       v-model="settingsVisible"
-      title="界面设置"
+      :title="t('header.settings')"
       direction="rtl"
       size="300px"
       class="settings-drawer"
       append-to-body
     >
-      <div class="setting-section">主题</div>
+      <div class="setting-section">{{ t("header.sectionTheme") }}</div>
       <div class="setting-row">
         <div>
-          <div class="setting-name">主题模式</div>
-          <div class="setting-desc">切换日间 / 夜间主题</div>
+          <div class="setting-name">{{ t("header.themeMode") }}</div>
+          <div class="setting-desc">{{ t("header.themeModeDesc") }}</div>
         </div>
         <el-switch
           ref="themeSwitchRef"
           v-model="isDark"
           inline-prompt
-          active-text="夜"
-          inactive-text="日"
+          :active-text="t('header.nightShort')"
+          :inactive-text="t('header.dayShort')"
         />
       </div>
-      <div class="setting-section setting-section--gap">布局</div>
+      <div class="setting-section setting-section--gap">
+        {{ t("header.sectionLayout") }}
+      </div>
       <div class="setting-row">
         <div>
-          <div class="setting-name">左侧菜单</div>
-          <div class="setting-desc">显示或隐藏侧边栏导航</div>
+          <div class="setting-name">{{ t("header.sidebar") }}</div>
+          <div class="setting-desc">{{ t("header.sidebarDesc") }}</div>
         </div>
         <el-switch v-model="layout.sidebarVisible" />
       </div>
       <div class="setting-row">
         <div>
-          <div class="setting-name">标签页</div>
-          <div class="setting-desc">显示或隐藏顶部页签</div>
+          <div class="setting-name">{{ t("header.tabs") }}</div>
+          <div class="setting-desc">{{ t("header.tabsDesc") }}</div>
         </div>
         <el-switch v-model="layout.tabsVisible" />
       </div>
@@ -144,13 +167,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useSidebarStore } from "../store/sidebar";
 import { useLayoutStore } from "../store/layout";
 import { useThemeStore } from "../store/theme";
-import { useLocaleStore } from "../store/locale";
 import { useRouter } from "vue-router";
 import imgurl from "../assets/img/img.jpg";
+import { useTranslate } from "@/hooks/useTranslate";
+const { t, lang, toggleLang } = useTranslate();
 
 const username: string | null = localStorage.getItem("vuems_name");
 const message: number = 2;
@@ -158,7 +182,6 @@ const message: number = 2;
 const sidebar = useSidebarStore();
 const layout = useLayoutStore();
 const themeStore = useThemeStore();
-const localeStore = useLocaleStore();
 const settingsVisible = ref(false);
 const themeSwitchRef = ref<{ $el?: HTMLElement } | null>(null);
 // 开关状态单独维护：点击立即翻转，不用等幕布盖满才提交主题
@@ -210,6 +233,23 @@ const refreshPage = () => {
   setTimeout(() => window.location.reload(), 400);
 };
 
+// 实时时钟：每秒刷新一次
+const now = ref(new Date());
+const pad = (n: number) => String(n).padStart(2, "0");
+const clockDate = computed(
+  () =>
+    `${now.value.getFullYear()}-${pad(now.value.getMonth() + 1)}-${pad(
+      now.value.getDate(),
+    )}`,
+);
+const clockTime = computed(
+  () =>
+    `${pad(now.value.getHours())}:${pad(now.value.getMinutes())}:${pad(
+      now.value.getSeconds(),
+    )}`,
+);
+let clockTimer: number | undefined;
+
 const isFullScreen = ref(false);
 const setFullScreen = () => {
   if (!document.fullscreenElement) {
@@ -223,9 +263,14 @@ const onFullScreenChange = () => {
 };
 onMounted(() => {
   document.addEventListener("fullscreenchange", onFullScreenChange);
+  now.value = new Date();
+  clockTimer = window.setInterval(() => {
+    now.value = new Date();
+  }, 1000);
 });
 onBeforeUnmount(() => {
   document.removeEventListener("fullscreenchange", onFullScreenChange);
+  if (clockTimer) window.clearInterval(clockTimer);
 });
 </script>
 <style scoped>
@@ -404,6 +449,40 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
+}
+
+/* 实时时钟：日期在上、时间在下，等宽数字避免跳动 */
+.header-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.header-clock__date {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  opacity: 0.55;
+}
+
+.header-clock__time {
+  margin-top: 3px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: color-mix(
+    in srgb,
+    var(--el-color-primary) 70%,
+    var(--header-text-color)
+  );
+}
+
+@media (max-width: 1200px) {
+  .header-clock {
+    display: none;
+  }
 }
 
 /* 工具栏与用户区之间的竖线 */

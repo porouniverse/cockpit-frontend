@@ -21,6 +21,7 @@ const sayHello = () => {
 
 // const chartRef1 = ref<HTMLDivElement | null>(null);
 // // 第三方实例用 shallowRef，避免被 Vue 深度代理
+
 // const chartInstance1 = shallowRef<echarts.ECharts | null>(null);
 // const chartRef2 = ref<HTMLDivElement | null>(null);
 // const chartInstance2 = shallowRef<echarts.ECharts | null>(null);

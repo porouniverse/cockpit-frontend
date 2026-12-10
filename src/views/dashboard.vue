@@ -1,801 +1,778 @@
-<script setup lang="ts" name="dashboard">
-import countup from "@/components/countup.vue";
-import { use, registerMap } from "echarts/core";
-import { BarChart, LineChart, PieChart, MapChart } from "echarts/charts";
-import {
-  GridComponent,
-  TooltipComponent,
-  LegendComponent,
-  TitleComponent,
-  VisualMapComponent,
-} from "echarts/components";
-import { CanvasRenderer } from "echarts/renderers";
-import VChart from "vue-echarts";
+<script setup lang="ts">
 import { computed, ref } from "vue";
-import dayjs from "dayjs";
-import {
-  User,
-  ChatDotRound,
-  Goods,
-  ShoppingCartFull,
-} from "@element-plus/icons-vue";
-import FacLayout from "@/components/fac-layout.vue";
+import facLayout from "@/components/fac-layout.vue";
 import FacCard from "@/components/fac-card.vue";
-import { useThemeStore } from "@/store/theme";
-import { dashOpt1, dashOpt2, mapOptions } from "./chart/options";
-import chinaMap from "@/utils/china";
+import FacTable from "@/components/module/fac-table.vue";
 
-use([
-  CanvasRenderer,
-  BarChart,
-  GridComponent,
-  LineChart,
-  PieChart,
-  TooltipComponent,
-  LegendComponent,
-  TitleComponent,
-  VisualMapComponent,
-  MapChart,
-]);
-registerMap("china", chinaMap);
+type Slot = { label: string; value: string; color?: string };
 
-const themeStore = useThemeStore();
+interface Metric {
+  title: string;
+  value: string;
+  den?: string; // 值后的 "/ 60" 类上限，弱化显示
+  unit: string;
+  color?: string;
+  slots: Slot[];
+}
 
-// 读取主题令牌的当前计算值；依赖 mode，切换日/夜时重新取值
-const palette = computed(() => {
-  const mode = themeStore.mode;
-  const read = (name: string) =>
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return {
-    dark: mode === "dark",
-    strong: read("--cpt-strong"),
-    muted: read("--cpt-muted"),
-    panel: read("--el-bg-color-overlay") || read("--cpt-panel-bg"),
-    border: read("--cpt-border"),
-  };
-});
-
-const dashChart1 = computed(() => {
-  const p = palette.value;
-  return {
-    ...dashOpt1,
-    textStyle: { color: p.muted },
-    // 夜间换成更亮的线色，避免深底上发闷
-    color: p.dark ? ["#60a5fa", "#fbbf24"] : dashOpt1.color,
-    tooltip: {
-      ...dashOpt1.tooltip,
-      backgroundColor: p.panel,
-      borderColor: p.border,
-      borderWidth: 1,
-      textStyle: { color: p.strong, fontSize: 12 },
-      extraCssText:
-        "border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);",
-    },
-    legend: {
-      ...dashOpt1.legend,
-      textStyle: { color: p.muted, fontSize: 12 },
-    },
-    xAxis: {
-      ...dashOpt1.xAxis,
-      axisLabel: { color: p.muted, fontSize: 11 },
-      axisLine: { lineStyle: { color: p.border } },
-    },
-    yAxis: {
-      ...dashOpt1.yAxis,
-      axisLabel: { color: p.muted, fontSize: 11 },
-      splitLine: { lineStyle: { color: p.border, type: "dashed" } },
-    },
-    // 悬停时只保留当前系列，另一条自动变淡
-    series: dashOpt1.series.map((item) => ({
-      ...item,
-      emphasis: { focus: "series" },
-    })),
-  };
-});
-
-const dashChart2 = computed(() => {
-  const p = palette.value;
-  // 中心总数从品类数据求和，改数据时不用再手动同步文案
-  const total = dashOpt2.series[0].data
-    .reduce((sum, item) => sum + item.value, 0)
-    .toLocaleString();
-  return {
-    ...dashOpt2,
-    color: p.dark
-      ? ["#7c9cff", "#2dd4bf", "#ff8a80", "#38bdf8", "#34d399"]
-      : dashOpt2.color,
-    tooltip: {
-      ...dashOpt2.tooltip,
-      backgroundColor: p.panel,
-      borderColor: p.border,
-      borderWidth: 1,
-      textStyle: { color: p.strong, fontSize: 12 },
-      extraCssText:
-        "border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);",
-    },
-    legend: {
-      ...dashOpt2.legend,
-      textStyle: { color: p.muted, fontSize: 12 },
-    },
-    series: dashOpt2.series.map((item, index) => {
-      if (index === 0) {
-        return {
-          ...item,
-          itemStyle: {
-            ...item.itemStyle,
-            borderColor: p.panel,
-            borderWidth: 3,
-            borderRadius: 8,
-          },
-          emphasis: {
-            scale: true,
-            scaleSize: 8,
-            itemStyle: {
-              shadowBlur: 18,
-              shadowColor: p.dark
-                ? "rgba(0, 0, 0, 0.55)"
-                : "rgba(15, 23, 42, 0.18)",
-            },
-          },
-        };
-      }
-      // 中心总数那块透明饼：只换文字配色，保留原有的 rich 结构
-      return {
-        ...item,
-        label: {
-          ...item.label,
-          formatter: () => `{total|${total}}\n{label|总销量}`,
-          rich: {
-            total: { fontSize: 26, fontWeight: 700, color: p.strong },
-            label: { fontSize: 11, color: p.muted, padding: [6, 0, 0, 0] },
-          },
-        },
-      };
-    }),
-  };
-});
-
-const mapChart = computed(() => {
-  const p = palette.value;
-  return {
-    ...mapOptions,
-    tooltip: {
-      ...mapOptions.tooltip,
-      backgroundColor: p.panel,
-      borderColor: p.border,
-      borderWidth: 1,
-      textStyle: { color: p.strong, fontSize: 12 },
-      extraCssText:
-        "border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);",
-    },
-    visualMap: {
-      ...mapOptions.visualMap,
-      inRange: {
-        color: p.dark
-          ? ["#17324d", "#3b82f6"]
-          : mapOptions.visualMap.inRange.color,
-      },
-    },
-    geo: {
-      ...mapOptions.geo,
-      itemStyle: {
-        areaColor: p.dark ? "#132033" : "#f3f7fd",
-        borderColor: p.border,
-        borderWidth: 1,
-      },
-      emphasis: {
-        ...mapOptions.geo.emphasis,
-        label: {
-          show: true,
-          color: p.dark ? "#dbeafe" : "#1e3a5f",
-          fontSize: 11,
-        },
-        itemStyle: {
-          areaColor: p.dark ? "#1d3557" : "#dbe9ff",
-          shadowBlur: 16,
-          shadowColor: p.dark
-            ? "rgba(96, 165, 250, 0.35)"
-            : "rgba(59, 130, 246, 0.25)",
-        },
-      },
-    },
-  };
-});
-
-const activities = [
+const metrics: Metric[] = [
   {
-    content: "收藏商品",
-    description: "xxx收藏了你的商品，就是不买",
-    timestamp: "30分钟前",
-    color: "#00bcd4",
+    title: "总任务数",
+    value: "42",
+    unit: "项",
+    slots: [
+      { label: "P1", value: "6" },
+      { label: "P2", value: "14" },
+      { label: "P3", value: "22" },
+    ],
   },
   {
-    content: "用户评价",
-    description: "xxx给了某某商品一个差评，吐血啊",
-    timestamp: "55分钟前",
-    color: "#1ABC9C",
+    title: "已闭环任务",
+    value: "31",
+    unit: "项",
+    slots: [
+      { label: "P1", value: "4" },
+      { label: "P2", value: "11" },
+      { label: "P3", value: "16" },
+    ],
   },
   {
-    content: "订单提交",
-    description: "xxx提交了订单，快去收钱吧",
-    timestamp: "1小时前",
-    color: "#3f51b5",
+    title: "逾期任务",
+    value: "5",
+    unit: "项",
+    color: "var(--db-red)",
+    slots: [
+      { label: "P1", value: "2", color: "var(--db-red)" },
+      { label: "P2", value: "2", color: "var(--db-red)" },
+      { label: "P3", value: "1", color: "var(--db-red)" },
+    ],
   },
   {
-    content: "退款申请",
-    description: "xxx申请了仅退款，又要亏钱了",
-    timestamp: "15小时前",
-    color: "#f44336",
+    title: "平均响应时间",
+    value: "18",
+    den: "/ 60",
+    unit: "min",
+    slots: [
+      { label: "P1", value: "4/30 min", color: "var(--db-red)" },
+      { label: "P2", value: "16/60 min", color: "var(--db-amber)" },
+      { label: "P3", value: "35/120 min", color: "var(--db-green)" },
+    ],
   },
   {
-    content: "商品上架",
-    description: "运营专员瞒着你上架了一辆飞机",
-    timestamp: "1天前",
-    color: "#009688",
+    title: "平均完成时间",
+    value: "9.6",
+    den: "/ —",
+    unit: "h",
+    slots: [
+      { label: "P1", value: "2.8/—h", color: "var(--db-green)" },
+      { label: "P2", value: "8.4/—h", color: "var(--db-green)" },
+      { label: "P3", value: "14.1/—h", color: "var(--db-green)" },
+    ],
+  },
+  {
+    title: "运营洞察（未来24H）",
+    value: "13",
+    unit: "项",
+    color: "var(--db-cyan)",
+    slots: [
+      { label: "P1", value: "2", color: "var(--db-cyan)" },
+      { label: "P2", value: "4", color: "var(--db-cyan)" },
+      { label: "P3", value: "7", color: "var(--db-cyan)" },
+    ],
   },
 ];
 
-const ranks = [
-  { title: "手机", value: 10000, percent: 80, color: "#f25e43" },
-  { title: "电脑", value: 8000, percent: 70, color: "#00bcd4" },
-  { title: "相机", value: 6000, percent: 60, color: "#64d572" },
-  { title: "衣服", value: 5000, percent: 55, color: "#e9a745" },
-  { title: "书籍", value: 4000, percent: 50, color: "#009688" },
+interface Domain {
+  idx: string;
+  name: string;
+  trend: number; // 正数上升、否则下降
+  score: number;
+  color: string;
+  risk: number;
+  watch: number;
+  ok: number;
+  pending: number;
+  status: string;
+}
+
+const domains: Domain[] = [
+  {
+    idx: "01",
+    name: "设备与资产",
+    trend: -2.1,
+    score: 65.2,
+    color: "var(--db-red)",
+    risk: 2,
+    watch: 3,
+    ok: 7,
+    pending: 0,
+    status: "风险",
+  },
+  {
+    idx: "02",
+    name: "消防与合规",
+    trend: 0,
+    score: 92,
+    color: "var(--db-green)",
+    risk: 0,
+    watch: 1,
+    ok: 10,
+    pending: 0,
+    status: "达标",
+  },
+  {
+    idx: "03",
+    name: "能源与供电",
+    trend: 1.1,
+    score: 85.3,
+    color: "var(--db-amber)",
+    risk: 1,
+    watch: 3,
+    ok: 8,
+    pending: 0,
+    status: "关注",
+  },
+  {
+    idx: "04",
+    name: "生产环境维护",
+    trend: -4.2,
+    score: 90.5,
+    color: "var(--db-green)",
+    risk: 0,
+    watch: 1,
+    ok: 11,
+    pending: 0,
+    status: "达标",
+  },
+  {
+    idx: "05",
+    name: "项目管理",
+    trend: -1.2,
+    score: 76.8,
+    color: "var(--db-amber)",
+    risk: 1,
+    watch: 2,
+    ok: 6,
+    pending: 1,
+    status: "关注",
+  },
+  {
+    idx: "06",
+    name: "建筑与空间",
+    trend: 1.5,
+    score: 88.2,
+    color: "var(--db-green)",
+    risk: 0,
+    watch: 2,
+    ok: 9,
+    pending: 0,
+    status: "关注",
+  },
+  {
+    idx: "07",
+    name: "Cost Control",
+    trend: 3.5,
+    score: 87.9,
+    color: "var(--db-amber)",
+    risk: 0,
+    watch: 2,
+    ok: 8,
+    pending: 0,
+    status: "关注",
+  },
+  {
+    idx: "08",
+    name: "Digital Facility Capability",
+    trend: -2.8,
+    score: 72.4,
+    color: "var(--db-amber)",
+    risk: 1,
+    watch: 3,
+    ok: 5,
+    pending: 2,
+    status: "关注",
+  },
 ];
 
-// KPI 卡片配置
-const kpis = [
+interface RiskRow {
+  domain: string;
+  metric: string;
+  current: string;
+  target: string;
+  status: "风险" | "关注";
+  owner: string;
+  due: string;
+  progress: string;
+  task: string;
+}
+
+const risks: RiskRow[] = [
   {
-    icon: User,
-    label: "用户访问量",
-    value: 6666,
-    color: "#3b82f6",
-    bg: "rgba(59,130,246,0.12)",
-    trend: 12.5,
-    up: true,
-    spark: [12, 16, 14, 20, 18, 26, 30],
+    domain: "设备与资产",
+    metric: "关键设备可用率",
+    current: "94%",
+    target: "≥98%",
+    status: "风险",
+    owner: "Asset Owner",
+    due: "2026-12-12",
+    progress: "进行中",
+    task: "T-26091",
   },
   {
-    icon: ChatDotRound,
-    label: "系统消息",
-    value: 168,
-    color: "#10b981",
-    bg: "rgba(16,185,129,0.12)",
-    trend: 8.2,
-    up: true,
-    spark: [18, 14, 20, 16, 24, 20, 26],
+    domain: "能源与供电",
+    metric: "供电异常次数",
+    current: "3",
+    target: "≤1",
+    status: "风险",
+    owner: "Power Owner",
+    due: "2026-12-15",
+    progress: "进行中",
+    task: "T-26088",
   },
   {
-    icon: Goods,
-    label: "商品数量",
-    value: 8888,
-    color: "#f43f5e",
-    bg: "rgba(244,63,94,0.12)",
-    trend: 3.1,
-    up: false,
-    spark: [28, 24, 26, 18, 22, 16, 20],
+    domain: "项目管理",
+    metric: "项目按期交付率",
+    current: "82%",
+    target: "≥95%",
+    status: "关注",
+    owner: "Project Owner",
+    due: "2026-12-18",
+    progress: "待验证",
+    task: "T-26060",
   },
   {
-    icon: ShoppingCartFull,
-    label: "今日订单量",
-    value: 568,
-    color: "#f59e0b",
-    bg: "rgba(245,158,11,0.12)",
-    trend: 5.6,
-    up: true,
-    spark: [10, 18, 12, 22, 20, 28, 32],
+    domain: "Digital Facility Capability",
+    metric: "IoT覆盖率",
+    current: "65%",
+    target: "≥90%",
+    status: "风险",
+    owner: "Digital Owner",
+    due: "2026-12-20",
+    progress: "进行中",
+    task: "T-26031",
   },
 ];
 
-// 迷你走势：把数值折成 SVG 坐标（viewBox 0 0 92 36）
-const sparkLine = (data: number[]) =>
-  data.map((v, i) => `${i * 14 + 4},${34 - v}`).join(" ");
-const sparkArea = (data: number[]) => `${sparkLine(data)} 88,36 4,36`;
+const riskDomain = ref("all");
+const riskLevel = ref("red-yellow");
+const filteredRisks = computed(() =>
+  risks.filter((row) => {
+    const domainOk =
+      riskDomain.value === "all" || row.domain === riskDomain.value;
+    const levelOk =
+      riskLevel.value === "red-yellow" ||
+      (riskLevel.value === "red" && row.status === "风险") ||
+      (riskLevel.value === "yellow" && row.status === "关注");
+    return domainOk && levelOk;
+  }),
+);
 
-const today = dayjs().format("YYYY-MM-DD");
-
-// 刷新函数（给 fac-layout 的 refresh 按钮用）
-const refreshing = ref(false);
-const handleRefresh = async () => {
-  refreshing.value = true;
-  // 这里模拟重新拉取数据
-  await new Promise((r) => setTimeout(r, 800));
-  refreshing.value = false;
-};
+const statusClass = (status: string) =>
+  status === "风险" ? "tone-red" : "tone-amber";
 </script>
 
 <template>
-  <FacLayout :refresh="handleRefresh">
-    <div class="dashboard">
-      <!-- 页面头 -->
-      <div class="dash-head">
-        <div>
-          <h2 class="dash-title">运营数据总览</h2>
-          <p class="dash-sub">关键指标与业务趋势 · {{ today }}</p>
+  <facLayout>
+    <div class="db">
+      <!-- 顶部：综合得分 + 6 张指标卡 -->
+      <div class="db-top">
+        <fac-card class="score-card">
+          <div class="score-card__main">
+            <div class="score-card__num">78.5</div>
+            <div class="score-card__caption">L0 综合得分 · 黄灯 · 关注</div>
+            <div class="score-card__trend">
+              <span class="trend-up">↑</span> 较上周期 +1.8
+            </div>
+          </div>
+          <div class="score-card__divider"></div>
+          <div class="score-card__stats">
+            <div class="score-card__stat">
+              <b class="tone-red">1</b>
+              <span>风险领域</span>
+            </div>
+            <div class="score-card__stat">
+              <b class="tone-amber">5</b>
+              <span>关注领域</span>
+            </div>
+            <div class="score-card__stat">
+              <b class="tone-green">2</b>
+              <span>达标领域</span>
+            </div>
+          </div>
+        </fac-card>
+
+        <div class="metric-grid">
+          <fac-card v-for="m in metrics" :key="m.title" class="metric-card">
+            <div class="metric-card__inner">
+              <div class="metric-card__head">
+                <span class="metric-card__title">{{ m.title }}</span>
+                <el-icon class="metric-card__arrow"><ArrowRight /></el-icon>
+              </div>
+              <div class="metric-card__value" :style="{ color: m.color }">
+                {{ m.value
+                }}<span v-if="m.den" class="metric-card__den">{{ m.den }}</span>
+                <span class="metric-card__unit">{{ m.unit }}</span>
+              </div>
+              <div class="metric-card__slots">
+                <div v-for="s in m.slots" :key="s.label" class="metric-slot">
+                  <span class="metric-slot__label">{{ s.label }}</span>
+                  <span
+                    class="metric-slot__value"
+                    :style="{ color: s.color }"
+                    >{{ s.value }}</span
+                  >
+                </div>
+              </div>
+            </div>
+          </fac-card>
         </div>
-        <span class="live-chip">
-          <span class="live-dot"></span>实时监控
-        </span>
       </div>
 
-      <!-- KPI 行 -->
-      <div class="kpi-grid">
-        <FacCard
-          v-for="kpi in kpis"
-          :key="kpi.label"
+      <!-- 八大运营领域 -->
+      <div class="section-head">
+        <h2 class="section-head__title">八大运营领域</h2>
+        <span class="section-head__hint">点击卡片进入独立专业驾驶舱</span>
+      </div>
+
+      <div class="domain-grid">
+        <fac-card
+          v-for="d in domains"
+          :key="d.idx"
           hoverable
-          class="kpi-card"
-          style="--cpt-card-pad: 0"
+          class="domain-card"
         >
-          <div class="kpi" :style="{ '--accent': kpi.color }">
-            <div class="kpi-head">
-              <div
-                class="kpi-icon"
-                :style="{ background: kpi.bg, color: kpi.color }"
-              >
-                <el-icon :size="22"><component :is="kpi.icon" /></el-icon>
-              </div>
-              <span class="kpi-trend" :class="kpi.up ? 'is-up' : 'is-down'">
-                {{ kpi.up ? "↑" : "↓" }} {{ Math.abs(kpi.trend) }}%
+          <div class="domain-card__inner">
+            <div class="domain-card__top">
+              <span class="domain-card__idx">{{ d.idx }}</span>
+              <span class="domain-card__trend">
+                较上周期 {{ d.trend > 0 ? "↑" : "↓" }}
+                {{ Math.abs(d.trend).toFixed(1) }}
               </span>
             </div>
-            <countup class="kpi-num" :end="kpi.value" />
-            <div class="kpi-foot">
-              <span class="kpi-label">{{ kpi.label }}</span>
-              <svg class="kpi-spark" viewBox="0 0 92 36" aria-hidden="true">
-                <polygon
-                  :points="sparkArea(kpi.spark)"
-                  :fill="kpi.color"
-                  opacity="0.12"
-                />
-                <polyline
-                  :points="sparkLine(kpi.spark)"
-                  fill="none"
-                  :stroke="kpi.color"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </div>
-        </FacCard>
-      </div>
-
-      <!-- 图表行 1：订单动态 + 品类分布 -->
-      <div class="chart-grid chart-grid--main">
-        <FacCard title="订单动态" class="chart-card chart-card--wide">
-          <template #extra>
-            <span class="chart-desc">最近一周订单状态，包括成交量和退货量</span>
-          </template>
-          <v-chart class="chart" :option="dashChart1" />
-        </FacCard>
-        <FacCard title="品类分布" class="chart-card">
-          <template #extra>
-            <span class="chart-desc">最近一个月销售商品的品类情况</span>
-          </template>
-          <v-chart class="chart" :option="dashChart2" />
-        </FacCard>
-      </div>
-
-      <!-- 图表行 2：时间线 + 渠道统计 + 排行榜 -->
-      <div class="chart-grid chart-grid--third">
-        <FacCard title="最新动态" class="chart-card">
-          <template #extra>
-            <span class="chart-desc">销售动态与活动信息</span>
-          </template>
-          <el-timeline class="timeline">
-            <el-timeline-item
-              v-for="(activity, index) in activities"
-              :key="index"
-              :color="activity.color"
-            >
-              <div class="tl-item">
-                <div class="tl-main">
-                  <p class="tl-title">{{ activity.content }}</p>
-                  <p class="tl-desc">{{ activity.description }}</p>
-                </div>
-                <span class="tl-time">{{ activity.timestamp }}</span>
-              </div>
-            </el-timeline-item>
-          </el-timeline>
-        </FacCard>
-
-        <FacCard title="渠道统计" class="chart-card">
-          <template #extra>
-            <span class="chart-desc">最近一个月的订单来源</span>
-          </template>
-          <v-chart class="map-chart" :option="mapChart" />
-        </FacCard>
-
-        <FacCard title="热销榜单" class="chart-card">
-          <template #extra>
-            <span class="chart-desc">Top 5 商品销量排行</span>
-          </template>
-          <div class="rank-list">
-            <div
-              class="rank-item"
-              v-for="(rank, index) in ranks"
-              :key="rank.title"
-            >
-              <div class="rank-badge" :class="`is-${index + 1}`">
-                {{ index + 1 }}
-              </div>
-              <div class="rank-main">
-                <div class="rank-top">
-                  <span class="rank-title">{{ rank.title }}</span>
-                  <span class="rank-value">
-                    销量 <b>{{ rank.value.toLocaleString() }}</b>
-                  </span>
-                </div>
-                <div class="rank-bar">
-                  <span
-                    class="rank-fill"
-                    :style="{
-                      width: rank.percent + '%',
-                      background: `linear-gradient(90deg, ${rank.color}, ${rank.color}80)`,
-                      boxShadow: `0 0 10px -2px ${rank.color}`,
-                    }"
-                  ></span>
-                </div>
+            <div class="domain-card__name">{{ d.name }}</div>
+            <div class="domain-card__row">
+              <span class="domain-card__score" :style="{ color: d.color }">
+                {{ d.score }}<span class="domain-card__den">/ 100</span>
+              </span>
+              <div class="domain-card__stats">
+                <span>
+                  <b :class="{ 'tone-red': d.risk > 0 }">{{ d.risk }}</b> 风险 ·
+                  <b :class="{ 'tone-amber': d.watch > 0 }">{{ d.watch }}</b>
+                  关注
+                </span>
+                <span>
+                  <b :class="{ 'tone-green': d.ok > 0 }">{{ d.ok }}</b> 达标 ·
+                  {{ d.pending }} 待评估
+                </span>
               </div>
             </div>
+            <div class="domain-card__bar">
+              <i :style="{ width: d.score + '%', background: d.color }"></i>
+            </div>
+            <div class="domain-card__foot">
+              <span>健康状态</span>
+              <span :style="{ color: d.color }">{{ d.status }}</span>
+            </div>
           </div>
-        </FacCard>
+        </fac-card>
       </div>
+
+      <!-- 重点风险与改进跟进 -->
+      <div class="section-head">
+        <h2 class="section-head__title">重点风险与改进跟进</h2>
+        <span class="section-head__hint"
+          >来自八大领域底层KPI；风险关闭与任务关闭独立</span
+        >
+      </div>
+
+      <fac-card>
+        <div class="risk-card__filters">
+          <el-select v-model="riskDomain" class="risk-filter">
+            <el-option label="全部领域" value="all" />
+            <el-option
+              v-for="d in domains"
+              :key="d.idx"
+              :label="d.name"
+              :value="d.name"
+            />
+          </el-select>
+          <el-select v-model="riskLevel" class="risk-filter">
+            <el-option label="红灯及黄灯" value="red-yellow" />
+            <el-option label="仅红灯" value="red" />
+            <el-option label="仅黄灯" value="yellow" />
+          </el-select>
+        </div>
+        <div class="risk-card__table">
+          <fac-table :data="filteredRisks">
+            <el-table-column
+              prop="domain"
+              label="八大运营领域"
+              min-width="170"
+            />
+            <el-table-column prop="metric" label="风险指标" min-width="160" />
+            <el-table-column label="当前 / 目标" min-width="110">
+              <template #default="{ row }">
+                {{ row.current }} / {{ row.target }}
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="80">
+              <template #default="{ row }">
+                <span :class="statusClass(row.status)">{{ row.status }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="owner" label="负责人" min-width="110" />
+            <el-table-column prop="due" label="计划完成" min-width="110" />
+            <el-table-column prop="progress" label="进展" width="90" />
+            <el-table-column label="关联任务" width="120">
+              <template #default="{ row }">
+                <span class="risk-task">{{ row.task }}<i>›</i></span>
+              </template>
+            </el-table-column>
+          </fac-table>
+        </div>
+      </fac-card>
     </div>
-  </FacLayout>
+  </facLayout>
 </template>
 
 <style scoped>
-.dashboard {
-  padding: 4px;
+.db {
+  /* 截图配色：红 / 黄 / 绿 / 青 */
+  --db-red: #ff4d6d;
+  --db-amber: #f2b544;
+  --db-green: #2ee6a8;
+  --db-cyan: #2fd4e8;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 页面头 */
-.dash-head {
+.tone-red {
+  color: var(--db-red);
+}
+.tone-amber {
+  color: var(--db-amber);
+}
+.tone-green {
+  color: var(--db-green);
+}
+
+/* ============ 顶部 ============ */
+.db-top {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* 综合得分卡 */
+.score-card {
+  border-color: color-mix(in srgb, var(--db-amber) 40%, var(--cpt-border));
+}
+
+.score-card :deep(.fac-card__body) {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 4px 0;
+  flex-direction: column;
 }
 
-.dash-title {
-  margin: 0;
-  font-size: 22px;
+.score-card__main {
+  flex: 1;
+  padding: 18px 20px 14px;
+}
+
+.score-card__num {
+  font-size: 44px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: var(--db-amber);
+}
+
+.score-card__caption {
+  margin-top: 10px;
+  font-size: 13px;
   color: var(--cpt-strong);
 }
 
-.dash-sub {
-  margin: 6px 0 0;
+.score-card__trend {
+  margin-top: 10px;
   font-size: 12px;
   color: var(--cpt-muted);
 }
 
-.live-chip {
-  display: inline-flex;
+.trend-up {
+  color: var(--db-green);
+  font-weight: 600;
+}
+
+.score-card__divider {
+  height: 1px;
+  margin: 0 20px;
+  background: color-mix(in srgb, var(--cpt-border) 70%, transparent);
+}
+
+.score-card__stats {
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 10px 16px;
+}
+
+.score-card__stat {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
+  gap: 4px;
+}
+
+.score-card__stat b {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.score-card__stat span {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--el-color-success);
-  background: color-mix(in srgb, var(--el-color-success) 10%, transparent);
-  border: 1px solid
-    color-mix(in srgb, var(--el-color-success) 25%, transparent);
+  color: var(--cpt-muted);
 }
 
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--el-color-success);
-  animation: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes live-ping {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--el-color-success) 45%, transparent);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-}
-
-/* KPI */
-.kpi-grid {
+/* 指标卡网格 */
+.metric-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
 }
 
-.kpi {
-  position: relative;
-  padding: 18px 20px 16px;
-  border-radius: 10px;
-  overflow: hidden;
+.metric-card__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 16px 12px;
+  box-sizing: border-box;
 }
 
-/* 每张卡自己的主题色微光 */
-.kpi::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    150px 90px at 100% 0,
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.kpi-head {
-  position: relative;
+.metric-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.kpi-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 8px 18px -10px
-    color-mix(in srgb, var(--accent) 70%, transparent);
+.metric-card__title {
+  font-size: 13px;
+  color: var(--cpt-strong);
 }
 
-.kpi-trend {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.2px;
-  font-variant-numeric: tabular-nums;
+.metric-card__arrow {
+  color: var(--cpt-muted);
+  font-size: 13px;
 }
 
-.is-up {
-  color: var(--el-color-success);
-  background: color-mix(in srgb, var(--el-color-success) 12%, transparent);
-}
-
-.is-down {
-  color: var(--el-color-danger);
-  background: color-mix(in srgb, var(--el-color-danger) 12%, transparent);
-}
-
-.kpi-num {
-  position: relative;
-  display: block;
-  margin-top: 14px;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+.metric-card__value {
+  margin-top: 8px;
+  font-size: 26px;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--cpt-strong);
-  font-variant-numeric: tabular-nums;
 }
 
-.kpi-foot {
-  position: relative;
+.metric-card__den {
+  margin-left: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.metric-card__unit {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cpt-muted);
+}
+
+.metric-card__slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.metric-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--cpt-placeholder-bg);
+  border: 1px solid color-mix(in srgb, var(--cpt-border) 55%, transparent);
+}
+
+.metric-slot__label {
+  font-size: 11px;
+  color: var(--cpt-muted);
+}
+
+.metric-slot__value {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--cpt-strong);
+}
+
+/* ============ 运营领域 ============ */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.section-head__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cpt-strong);
+}
+
+.section-head__hint {
+  font-size: 12px;
+  color: var(--cpt-muted);
+}
+
+.domain-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.domain-card {
+  cursor: pointer;
+}
+
+.domain-card__inner {
+  padding: 14px 16px 18px;
+}
+
+.domain-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.domain-card__idx {
+  font-size: 12px;
+  color: var(--cpt-muted);
+  letter-spacing: 1px;
+}
+
+.domain-card__trend {
+  font-size: 11px;
+  color: var(--cpt-muted);
+}
+
+.domain-card__name {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cpt-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.domain-card__row {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
-.kpi-label {
+.domain-card__score {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.domain-card__den {
+  margin-left: 4px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--cpt-muted);
 }
 
-.kpi-spark {
-  width: 88px;
-  height: 34px;
-  flex-shrink: 0;
-  margin-bottom: -2px;
-}
-
-/* 图表网格 */
-.chart-grid {
-  display: grid;
-  gap: 16px;
-}
-
-.chart-grid--main {
-  grid-template-columns: 2fr 1fr;
-}
-
-.chart-grid--third {
-  grid-template-columns: 1fr 1.4fr 1fr;
-}
-
-.chart-card {
-  min-height: 420px;
-}
-
-.chart-card--wide {
-  min-height: 440px;
-}
-
-.chart {
-  width: 100%;
-  height: 380px;
-}
-
-.map-chart {
-  width: 100%;
-  height: 360px;
-}
-
-.chart-desc {
-  font-size: 12px;
-  color: var(--cpt-muted);
-}
-
-/* 时间线 */
-.timeline {
-  padding: 6px 0 0;
-}
-
-.timeline :deep(.el-timeline-item) {
-  padding-bottom: 12px;
-}
-
-.timeline :deep(.el-timeline-item__tail) {
-  border-left: 1px dashed
-    color-mix(in srgb, var(--cpt-border) 85%, transparent);
-}
-
-.timeline :deep(.el-timeline-item__node) {
-  box-shadow: 0 0 0 4px
-    color-mix(in srgb, var(--cpt-border) 30%, transparent);
-}
-
-.tl-item {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  margin-left: -6px;
-  border-radius: 10px;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
-}
-
-.tl-item:hover {
-  background: color-mix(in srgb, var(--cpt-border) 30%, transparent);
-  transform: translateX(2px);
-}
-
-.tl-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--cpt-strong);
-}
-
-.tl-desc {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--cpt-muted);
-}
-
-.tl-time {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--cpt-muted);
-  background: color-mix(in srgb, var(--cpt-border) 35%, transparent);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-/* 排行榜 */
-.rank-list {
-  padding: 8px 4px;
+.domain-card__stats {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.rank-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.rank-badge {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
+  align-items: flex-end;
+  gap: 13px;
   font-size: 13px;
-  font-weight: 700;
+  /* color: var(--cpt-muted); */
+  white-space: nowrap;
+}
+
+.domain-card__stats b {
+  font-weight: 600;
+}
+
+/* 进度条：底层带刻度纹理，上层为得分色条 */
+.domain-card__bar {
+  position: relative;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--cpt-border) 90%, transparent) 0 1px,
+      transparent 1px 10%
+    ),
+    color-mix(in srgb, var(--cpt-placeholder-bg) 80%, var(--cpt-border));
+}
+
+.domain-card__bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 2px;
+}
+
+.domain-card__foot {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--cpt-muted);
-  background: color-mix(in srgb, var(--cpt-border) 55%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 前三名用金/银/铜渐变 */
-.rank-badge.is-1 {
-  color: #5a3a00;
-  background: linear-gradient(135deg, #f7c948, #e09b16);
-  box-shadow: 0 6px 14px -8px rgba(224, 155, 22, 0.9);
-}
-
-.rank-badge.is-2 {
-  color: #334155;
-  background: linear-gradient(135deg, #e6ebf2, #a9b4c4);
-  box-shadow: 0 6px 14px -9px rgba(148, 163, 184, 0.9);
-}
-
-.rank-badge.is-3 {
-  color: #5a2d0c;
-  background: linear-gradient(135deg, #f0be93, #c07a3b);
-  box-shadow: 0 6px 14px -9px rgba(192, 122, 59, 0.9);
-}
-
-.rank-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.rank-top {
-  display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 8px;
-  gap: 8px;
-}
-
-.rank-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--cpt-strong);
-}
-
-.rank-value {
+  margin-top: 10px;
   font-size: 12px;
   color: var(--cpt-muted);
-  font-variant-numeric: tabular-nums;
 }
 
-.rank-value b {
-  font-size: 13px;
+/* ============ 重点风险与改进跟进 ============ */
+.risk-card__filters {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.risk-filter {
+  width: 170px;
+}
+
+.risk-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: var(--cpt-strong);
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
-.rank-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cpt-border) 60%, transparent);
-  overflow: hidden;
+.risk-task i {
+  font-style: normal;
+  color: var(--cpt-muted);
 }
 
-.rank-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  transition: filter 0.2s ease;
-}
-
-.rank-item:hover .rank-fill {
-  filter: brightness(1.12);
+.risk-task:hover {
+  color: var(--el-color-primary);
 }
 </style>
