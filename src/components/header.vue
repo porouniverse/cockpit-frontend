@@ -172,9 +172,15 @@ import { useSidebarStore } from "../store/sidebar";
 import { useLayoutStore } from "../store/layout";
 import { useThemeStore } from "../store/theme";
 import { useRouter } from "vue-router";
-import imgurl from "../assets/img/img.jpg";
+// import imgurl from "../assets/img/img.jpg";
 import { useTranslate } from "@/hooks/useTranslate";
+import { useUserStore } from "@/store/user";
+import { faccockpitlogout } from "@/api/login";
+
+const userStore = useUserStore();
 const { t, lang, toggleLang } = useTranslate();
+
+const imgurl = userStore.$state.info.user.avatar; // 用户头像
 
 const username: string | null = localStorage.getItem("vuems_name");
 const message: number = 2;
@@ -216,10 +222,15 @@ onMounted(() => {
 
 // 用户名下拉菜单选择事件
 const router = useRouter();
-const handleCommand = (command: string) => {
+const handleCommand = async (command: string) => {
   if (command == "loginout") {
-    localStorage.removeItem("vuems_name");
-    router.push("/login");
+    const res = await faccockpitlogout({});
+    console.log("res  ----->  ", res);
+    if (res.code == 0 && res.message == "ok") {
+      userStore.clearLogin();
+      localStorage.removeItem("theme-mode");
+      router.push("/login");
+    }
   } else if (command == "user") {
     router.push("/ucenter");
   }

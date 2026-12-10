@@ -21,7 +21,8 @@ service.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.token = token;
+      // config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -131,5 +132,4 @@ const faccockpit = {
     return service.delete<T, T>(url, config);
   },
 };
-
 export default faccockpit;

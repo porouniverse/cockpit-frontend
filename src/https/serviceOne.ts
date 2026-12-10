@@ -26,7 +26,7 @@ service.interceptors.request.use(
       // 后端约定使用自定义 token header（同 init 中注释写法）
       config.headers.token = obj.upstream.token;
       // 同时保留标准 Authorization，兼容网关/其他中间层
-      config.headers.Authorization = `Bearer ${obj.upstream.token}`;
+      // config.headers.Authorization = `Bearer ${obj.upstream.token}`;
     }
     return config;
   },

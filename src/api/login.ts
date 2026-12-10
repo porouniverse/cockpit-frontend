@@ -8,6 +8,11 @@ import faccockpit from "@/https/faccockpit";
 // export const fetchRealtimeData = (params?: Record<string, any>) => {
 //   return serviceOne.get(api.facility + "/dppmLayout/realtimeData", params, {});
 // };
+// 登录
 export const faccockpitlogin = (data?: Record<string, any>) => {
   return faccockpit.post("/v1/auth/login", data, {});
+};
+// 登出
+export const faccockpitlogout = (data?: Record<string, any>) => {
+  return faccockpit.post("/v1/auth/logout", data, {});
 };

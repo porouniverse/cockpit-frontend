@@ -149,22 +149,21 @@ const submitForm = (formEl: FormInstance | undefined) => {
         userCode: param.username,
         password: param.password,
       });
-      console.log("res  ----->  ", res.data);
-
-      // 拦截器从 localStorage.token 取 token；user store 同时持久化用户信息
-      userStore.setLogin(res.data);
-
-      ElMessage.success("登录成功");
-      //获取菜单
-      await menuStore.loadMenus(param.username);
-      router.push(menuStore.firstPath);
-      if (checked.value) {
-        localStorage.setItem("login-param", JSON.stringify(param));
-      } else {
-        localStorage.removeItem("login-param");
+      if (res.code == 0 && res.message == "ok") {
+        // 拦截器从 localStorage.token 取 token；user store 同时持久化用户信息
+        userStore.setLogin(res.data);
+        ElMessage.success("登录成功");
+        //获取菜单
+        await menuStore.loadMenus(param.username);
+        router.push(menuStore.firstPath);
+        if (checked.value) {
+          localStorage.setItem("login-param", JSON.stringify(param));
+        } else {
+          localStorage.removeItem("login-param");
+        }
       }
     } else {
-      ElMessage.error("登录失败");
+      ElMessage.error("请填写完全");
       return false;
     }
   });
