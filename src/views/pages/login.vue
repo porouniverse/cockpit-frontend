@@ -98,6 +98,7 @@ import { useTranslate } from "@/hooks/useTranslate";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
+import { faccockpitlogin } from "@/api/login";
 
 interface LoginInfo {
   username: string;
@@ -142,6 +143,10 @@ const submitForm = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.validate(async (valid: boolean) => {
     if (valid) {
+      // console.log("111  ----->  ", 111);
+      // const res = await faccockpitlogin(param);
+      // console.log("res  ----->  ", res);
+      // return;
       ElMessage.success("登录成功");
       localStorage.setItem("vuems_name", param.username);
       await menuStore.loadMenus(param.username);

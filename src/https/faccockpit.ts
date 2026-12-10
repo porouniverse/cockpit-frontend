@@ -5,16 +5,13 @@ import axios, {
   AxiosError,
 } from "axios";
 import { ElMessage } from "element-plus";
-import { BASE_URL } from "@/config";
+import { faccockpit_BASE_URL } from "@/config";
 
-// 请求基础配置
 const service: AxiosInstance = axios.create({
-  baseURL: BASE_URL,
+  baseURL: faccockpit_BASE_URL,
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
-    token: "f06fce16-d7b0-49b4-88c8-f9d6cc79079d",
-    vcheck: "true",
     "x-requested-with": "XMLHttpRequest",
   },
 });
@@ -29,27 +26,26 @@ service.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error("[request error]", error);
+    console.error("[faccockpit request error]", error);
     return Promise.reject(error);
   },
 );
 
-// 响应拦截：统一处理业务 code、HTTP 状态码、错误提示
+// 响应拦截：业务 code、HTTP 状态码、错误提示
+// 如果这个服务的返回结构和 serviceOne 不同（不是 code === 200），
+// 只改这里，不用动别的文件
 service.interceptors.response.use(
   (response: AxiosResponse) => {
-    console.log("response  ----->  ", response);
     const res = response.data;
 
-    // 如果后端返回的不是标准 JSON（比如文件流），直接返回
+    // 非标准 JSON（文件流等）直接返回
     if (res instanceof Blob || res instanceof ArrayBuffer) {
       return res;
     }
 
-    // 业务约定：code === 200 表示成功
     if (res.code && res.code !== 200) {
       ElMessage.error(res.msg || "请求失败");
 
-      // 401：未授权，跳转登录
       if (res.code === 401) {
         localStorage.removeItem("vuems_name");
         window.location.href = "/#/login";
@@ -60,7 +56,7 @@ service.interceptors.response.use(
     return res;
   },
   (error: AxiosError) => {
-    console.error("[response error]", error);
+    console.error("[faccockpit response error]", error);
 
     const status = error.response?.status;
     let message = "网络异常，请稍后重试";
@@ -97,8 +93,8 @@ service.interceptors.response.use(
   },
 );
 
-// 封装后的 https 对象：支持 https.get(url, params, config) / https.post(url, data, config)
-const https = {
+// https1.get(url, params, config) / https1.post(url, data, config) ...
+const faccockpit = {
   get<T = any>(
     url: string,
     params?: Record<string, any>,
@@ -125,4 +121,4 @@ const https = {
   },
 };
 
-export default https;
+export default faccockpit;

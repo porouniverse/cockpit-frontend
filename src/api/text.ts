@@ -1,4 +1,4 @@
-import https from "@/https/index";
+import serviceOne from "@/https/serviceOne";
 
 const api = {
   facility: "/fac",
@@ -6,10 +6,10 @@ const api = {
 };
 // 实时数据（dppmLayout）
 export const fetchRealtimeData = (params?: Record<string, any>) => {
-  return https.get(api.facility + "/dppmLayout/realtimeData", params, {});
+  return serviceOne.get(api.facility + "/dppmLayout/realtimeData", params, {});
 };
 export const fetchdppmUpData = (data?: Record<string, any>) => {
-  return https.post(
+  return serviceOne.post(
     api.facility + "/dppmUpData/page?pageNum=1&pageSize=72",
     data,
     {},
