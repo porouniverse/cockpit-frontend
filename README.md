@@ -50,6 +50,7 @@
 ```
 git clone https://github.com/lin-xin/vue-manage-system.git      // 把模板下载到本地
 cd vue-manage-system    // 进入模板目录
+cp .env.development.template .env.development   // 生成本地环境配置（已被 .gitignore 忽略），按需修改 VITE_FACCOCKPIT_PROXY_TARGET
 npm install         // 安装项目依赖，等待安装完成之后，安装失败可用 cnpm 或 yarn
 
 // 运行
@@ -58,6 +59,11 @@ npm run dev
 // 执行构建命令，生成的dist文件夹放在服务器下即可访问
 npm run build
 ```
+
+> 代理目标在 `.env.development` 的 `VITE_FACCOCKPIT_PROXY_TARGET` 里配置：
+> 指向本地后端开发工程用 `http://127.0.0.1:8899`，指向测试环境用 `http://10.114.160.30:8899`。
+> 未创建 `.env.development` 时回退到 `vite.config.ts` 内置默认值（测试环境 `http://10.114.160.30:8899`）。
+> 改动后需重启 `npm run dev`（启动日志会打印 `[proxy] /api -> ...`，可直接确认当前目标）。
 
 ## 项目截图
 
