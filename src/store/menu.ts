@@ -144,9 +144,9 @@ export const useMenuStore = defineStore("menu", {
     allowedPaths(state): string[] {
       return state.routes.map((item) => item.path);
     },
-    // 第一个菜单页，登录后默认跳这里
+    // 第一个菜单页，登录后默认跳这里；根路径不能当落地页，否则会原地循环重定向
     firstPath(state): string {
-      return state.routes[0]?.path ?? "/404";
+      return state.routes.find((item) => item.path !== "/")?.path ?? "/404";
     },
   },
   actions: {

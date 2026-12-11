@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { fetchPermissionPage } from "@/api/login";
 
 export interface UserInfo {
   id: number;
@@ -35,6 +36,7 @@ export const useUserStore = defineStore("user", {
     info: readInfo(),
     // 拦截器读 localStorage.token，这里保留字符串方便用
     token: localStorage.getItem("token") || "",
+    permissionslist: [],
   }),
   getters: {
     isLogin: (s) => !!s.token,
@@ -66,6 +68,20 @@ export const useUserStore = defineStore("user", {
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem("token");
       localStorage.removeItem("vuems_name");
+    },
+    async getpermissions() {
+      const res: any = await fetchPermissionPage({});
+      this.permissionslist = res.data?.permissions ?? [];
+      console.log("this.permissionslist  ----->  ", this.permissionslist);
+      // const rows: MenuRow[] = (res.data?.list ?? [])
+      //   .filter((row: MenuRow) => row.isHide !== 1)
+      //   .sort(
+      //     (a: MenuRow, b: MenuRow) =>
+      //       a.sortOrder - b.sortOrder || a.menuName.localeCompare(b.menuName),
+      //   );
+      // this.list = buildMenuTree(rows, buildPathResolver(rows));
+      // this.routes = buildRouteDefs(this.list, rows);
+      // this.loaded = true;
     },
   },
 });

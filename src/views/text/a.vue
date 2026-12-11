@@ -100,11 +100,13 @@ const refreshing = () => {
   console.log("1  ----->  ", 1);
 };
 const getPermissionPage = async () => {
-  const res = await faccockpitPermissionPage({
-    pageNum: 1,
-    pageSize: 10,
-  });
-  console.log(" res ----->  ", res);
+  // const res = await faccockpitPermissionPage({
+  //   pageNum: 1,
+  //   pageSize: 10,
+  // });
+  console.log("userinfo.$state.  ----->  ", userinfo.$state.permissionslist);
+  console.log(" userinfo ----->  ", useUserStore().$state.info.superAdmin);
+  // console.log(" res ----->  ", res);
 };
 </script>
 

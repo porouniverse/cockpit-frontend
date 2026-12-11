@@ -10,6 +10,7 @@ import { ElMessage } from "element-plus";
 import Home from "../views/home.vue";
 import standalone from "./standalone";
 import { useMenuStore, type MenuRouteDef } from "../store/menu";
+import { useUserStore } from "../store/user";
 
 // 动态菜单页的组件映射：接口 componentPath → views 下的真实组件
 const viewLoaders = import.meta.glob("../views/**/*.vue");
@@ -29,21 +30,6 @@ const routes: RouteRecordRaw[] = [
     path: "/",
     name: "Home",
     component: Home,
-    // 头部入口的工具页，不属于接口菜单
-    children: [
-      {
-        path: "/theme",
-        name: "theme",
-        meta: { title: "主题设置" },
-        component: () => import("../views/pages/theme.vue"),
-      },
-      {
-        path: "/ucenter",
-        name: "ucenter",
-        meta: { title: "个人中心" },
-        component: () => import("../views/pages/ucenter.vue"),
-      },
-    ],
   },
   { path: "/dist/index.html", redirect: "/login" }, // ← 测试本地dist
   ...standalone,
@@ -62,19 +48,25 @@ const router = createRouter({
 // 未登录也可访问的独立页面（登录/注册/重置密码/404）
 const publicPaths = standalone.map((route) => route.path);
 
-// 菜单页路由在登录后按接口数据注册，只注册一次
-let menuRoutesAdded = false;
+// 菜单页路由按接口数据注册；每次菜单重新加载后都可安全再调（按 path 去重）
 const registerMenuRoutes = (defs: MenuRouteDef[]) => {
-  if (menuRoutesAdded) return;
-  menuRoutesAdded = true;
+  // 已被占用的路径（独立页、先注册的菜单）不再重复注册：
+  // 同父级同 path 的新记录会被插到旧记录前面，后来的会覆盖先到的
+  const existingPaths = new Set(router.getRoutes().map((r) => r.path));
   defs.forEach((def) => {
-    if (router.hasRoute(def.name)) return;
+    if (existingPaths.has(def.path)) return;
+    // 名字被其它路径占用时换一个唯一名：只按名字跳过会让这个 path 无人注册，
+    // 守卫里 NotFound 的重新解析就会原地打转（Infinite redirect）
+    let name = def.name;
+    let i = 1;
+    while (router.hasRoute(name)) name = `${def.name}_${i++}`;
     router.addRoute("Home", {
       path: def.path,
-      name: def.name,
+      name,
       component: resolveView(def.componentPath),
       meta: { title: def.title },
     });
+    existingPaths.add(def.path);
   });
 };
 
@@ -111,8 +103,13 @@ router.beforeEach(async (to, from, next) => {
 
   if (hasToken) {
     await ensureMenusReady();
-    // 动态路由在首次导航之后才注册：目标若已落进 404，按新路由重新解析
-    if (to.name === "NotFound" && menuStore.menuPaths.includes(to.path)) {
+    // 动态路由在首次导航之后才注册：目标若已落进 404，按新路由重新解析。
+    // 必须确认该 path 真的已注册，否则会反复重定向到同一地址（Infinite redirect）
+    if (
+      to.name === "NotFound" &&
+      menuStore.menuPaths.includes(to.path) &&
+      router.getRoutes().some((r) => r.path === to.path)
+    ) {
       return next({ path: to.path, replace: true });
     }
   }
@@ -122,7 +119,10 @@ router.beforeEach(async (to, from, next) => {
 
   // 只约束菜单路由；登录/注册/404 等 standalone 页面不参与
   const isMenuRoute = menuStore.menuPaths.includes(to.path);
-  if (!isMenuRoute || menuStore.allowedPaths.includes(to.path)) {
+  // 权限第一步：超级管理员菜单全部开放；其余账号暂沿用菜单白名单
+  const userStore = useUserStore();
+  const canAccess = userStore.superAdmin || menuStore.allowedPaths.includes(to.path);
+  if (!isMenuRoute || canAccess) {
     return next();
   }
 
