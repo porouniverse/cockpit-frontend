@@ -121,7 +121,8 @@ router.beforeEach(async (to, from, next) => {
   const isMenuRoute = menuStore.menuPaths.includes(to.path);
   // 权限第一步：超级管理员菜单全部开放；其余账号暂沿用菜单白名单
   const userStore = useUserStore();
-  const canAccess = userStore.superAdmin || menuStore.allowedPaths.includes(to.path);
+  const canAccess =
+    userStore.superAdmin || menuStore.allowedPaths.includes(to.path);
   if (!isMenuRoute || canAccess) {
     return next();
   }
