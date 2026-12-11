@@ -4,6 +4,7 @@ import demo from "./demo";
 import sidebar from "./sidebar";
 import header from "./header";
 import menuConfig from "./menuConfig";
+import cptConfig from "./cptConfig";
 
 // 每个模块文件形如 { "zh-CN": {...}, en: {...} }
 // 新增模块：在 locales/ 建 <模块>.ts，然后在这里为两种语言各加一行
@@ -15,6 +16,7 @@ export default {
     sidebar: sidebar["zh-CN"],
     header: header["zh-CN"],
     menuConfig: menuConfig["zh-CN"],
+    cptConfig: cptConfig["zh-CN"],
   },
   en: {
     common: common.en,
@@ -23,5 +25,6 @@ export default {
     sidebar: sidebar.en,
     header: header.en,
     menuConfig: menuConfig.en,
+    cptConfig: cptConfig.en,
   },
 };
