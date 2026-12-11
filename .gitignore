@@ -6,6 +6,8 @@ node_modules
 # local env files
 .env.local
 .env.*.local
+# 个人本地环境配置，从 .env.development.template 复制而来（各人代理目标不同）
+.env.development
 
 # Log files
 npm-debug.log*
