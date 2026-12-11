@@ -41,7 +41,7 @@ export const localMenus = buildMenus(menuModules);
 const routes: RouteRecordRaw[] = [
   {
     path: "/",
-    redirect: "/login",
+    redirect: "/dashboard",
   },
   {
     path: "/",
