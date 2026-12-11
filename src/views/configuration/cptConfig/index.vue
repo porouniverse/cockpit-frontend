@@ -1,5 +1,5 @@
 <template>
-  <fac-layout :refresh="reload">
+  <fac-layout class="cpt-config-page" :refresh="reload">
     <fac-card class="cpt-config">
       <template #header>
         <span class="cpt-config__title">{{ t("cptConfig.page.title") }}</span>
@@ -104,9 +104,10 @@
           </div>
         </div>
 
-        <!-- 表格 -->
+        <!-- 表格：自身带最低高度，数据量少时整页也不会塌成一条 -->
         <fac-table
           v-loading="loading"
+          class="cpt-config__table"
           :data="rows"
           row-key="id"
           :empty-text="t('cptConfig.table.empty')"
@@ -507,8 +508,18 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 页面容器改成列向 flex：fac-layout 的根元素原样接收该 class，
+   上级 .content 高度确定，height: 100% 才能解析出具体高度 */
+.cpt-config-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .cpt-config {
-  min-height: 100%;
+  /* flex: 1 0 auto：空闲高度全给卡片，内容过多时不收缩，交给 .content 滚动 */
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
 .cpt-config__title {
@@ -521,10 +532,43 @@ onMounted(() => {
   color: var(--cpt-muted);
 }
 
+/* fac-card__body 是 flex:1 的块级元素，这里把它变成列向容器，
+   内容区才能作为 flex 项吃掉卡片撑满后剩余的高度
+   （纯百分比高度在 flex 项上解析不可靠，实测会退化成内容高度） */
+.cpt-config :deep(.fac-card__body) {
+  display: flex;
+  flex-direction: column;
+}
+
 .cpt-config__body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* fac-card__body 自身没有内边距，内容需要自己留出与边框的间隙 */
+  box-sizing: border-box;
+  padding: 14px 16px 16px;
+  /* 只在有富余高度时增长，数据多时按内容撑开（不收缩、不裁切表格） */
+  flex: 1 0 auto;
+}
+
+/* 表格区：撑满剩余高度，并在数据量少时保留兜底高度，
+   让分页条落在表格下方而不是紧贴最后一行 */
+.cpt-config__table {
+  flex: 1;
+  min-height: 330px;
+}
+
+/* 查询区：去掉 el-form-item 默认下边距，避免与工具栏间距过大 */
+.config-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+}
+
+.config-search :deep(.el-form-item) {
+  margin-bottom: 0;
+  margin-right: 8px;
 }
 
 .config-search__input {
