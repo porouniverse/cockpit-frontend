@@ -175,6 +175,7 @@ import { useRouter } from "vue-router";
 // import imgurl from "../assets/img/img.jpg";
 import { useTranslate } from "@/hooks/useTranslate";
 import { useUserStore } from "@/store/user";
+import { useMenuStore } from "@/store/menu";
 import { faccockpitlogout } from "@/api/login";
 
 const userStore = useUserStore();
@@ -229,6 +230,8 @@ const handleCommand = async (command: string) => {
     console.log("res  ----->  ", res);
     if (res.code == 0 && res.message == "ok") {
       userStore.clearLogin();
+      // 清掉接口菜单，下次登录重新按账号拉取
+      useMenuStore().reset();
       localStorage.removeItem("theme-mode");
       router.push("/login");
     }

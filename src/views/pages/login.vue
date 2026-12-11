@@ -100,6 +100,7 @@ import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 import { faccockpitlogin } from "@/api/login";
+import { ensureMenusReady } from "@/router";
 
 interface LoginInfo {
   username: string;
@@ -153,8 +154,8 @@ const submitForm = (formEl: FormInstance | undefined) => {
         // 拦截器从 localStorage.token 取 token；user store 同时持久化用户信息
         userStore.setLogin(res.data);
         ElMessage.success("登录成功");
-        //获取菜单
-        await menuStore.loadMenus(param.username);
+        // 菜单与动态路由均由接口生成，注册完成后再跳转
+        await ensureMenusReady();
         router.push(menuStore.firstPath);
         if (checked.value) {
           localStorage.setItem("login-param", JSON.stringify(param));
