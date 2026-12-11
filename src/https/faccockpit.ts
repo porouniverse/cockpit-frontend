@@ -132,4 +132,92 @@ const faccockpit = {
     return service.delete<T, T>(url, config);
   },
 };
+
+/* ─────────────────────────── 文件下载 ───────────────────────────
+ * 上面的响应拦截器只回传 data，拿不到 Content-Disposition，所以下载单独走一个
+ * 同源实例：请求头、token 与主实例保持一致，返回值是 Blob + 服务端文件名。
+ * 业务 JSON 错误（含 200 返回 JSON 的兜底）会解析出 message 并弹出提示。
+ */
+const downloadService: AxiosInstance = axios.create({
+  baseURL: faccockpit_BASE_URL,
+  timeout: 60000,
+  headers: {
+    "Content-Type": "application/json",
+    "x-requested-with": "XMLHttpRequest",
+  },
+});
+
+downloadService.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
+    if (token) config.headers.token = token;
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
+export interface DownloadResult {
+  blob: Blob;
+  filename: string;
+}
+
+// 优先解析 RFC 5987 的 filename*=UTF-8''，其次退回普通 filename
+const parseFilename = (contentDisposition: string): string => {
+  if (!contentDisposition) return "";
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition);
+  if (utf8 && utf8[1]) {
+    try {
+      return decodeURIComponent(utf8[1]);
+    } catch (e) {
+      return utf8[1];
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(contentDisposition);
+  return plain && plain[1] ? plain[1] : "";
+};
+
+// Blob 里若是统一响应体（失败场景），取出 message
+const readBlobMessage = async (blob: Blob): Promise<string> => {
+  try {
+    const json = JSON.parse(await blob.text());
+    return json && json.message ? String(json.message) : "";
+  } catch (e) {
+    return "";
+  }
+};
+
+export async function downloadFile(
+  method: "get" | "post",
+  url: string,
+  data?: any,
+  fallbackName = "download.xlsx",
+): Promise<DownloadResult> {
+  try {
+    const res = await downloadService.request<Blob>({
+      url,
+      method,
+      data,
+      responseType: "blob",
+    });
+    const blob = res.data;
+
+    // 参数非法等场景可能以 JSON 返回，不能当成文件写盘
+    if (blob.type && blob.type.indexOf("application/json") !== -1) {
+      const message = (await readBlobMessage(blob)) || "下载失败";
+      ElMessage.error(message);
+      throw new Error(message);
+    }
+
+    const cd = String(res.headers["content-disposition"] || "");
+    return { blob, filename: parseFilename(cd) || fallbackName };
+  } catch (error: any) {
+    // HTTP 4xx/5xx：错误体同样是 Blob
+    if (error && error.response && error.response.data instanceof Blob) {
+      const message = await readBlobMessage(error.response.data);
+      ElMessage.error(message || "下载失败，请稍后重试");
+    }
+    throw error;
+  }
+}
+
 export default faccockpit;
