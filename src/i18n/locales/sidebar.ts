@@ -5,7 +5,6 @@ export default {
   "zh-CN": {
     dashboard: "运营总览",
     configuration: "配置",
-    configuration_personnelConfig: "人员配置",
     configuration_menuConfig: "菜单配置",
     archspace: "建筑与空间",
     archspace_architecture: "建筑",
@@ -37,7 +36,6 @@ export default {
   en: {
     dashboard: "Operations Overview",
     configuration: "Configuration",
-    configuration_personnelConfig: "Personnel Configuration",
     configuration_menuConfig: "Menu Configuration",
     archspace: "Building & Space",
     archspace_architecture: "Architecture",
