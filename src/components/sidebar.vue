@@ -35,6 +35,7 @@ const onRoutes = computed(() => {
 
 const sidebar = useSidebarStore();
 const menu = useMenuStore();
+console.log("  menu.lsit----->  ", menu.list);
 
 // 收起时延迟切换菜单折叠态：宽度过渡期间保留完整菜单、文字由右缘逐渐裁掉，
 // 与展开时“随宽度逐渐露出文字”镜像；过渡结束再切成图标态（悬停弹层依赖折叠态）

@@ -26,9 +26,18 @@ export interface MenuPermissionNode {
   children?: MenuPermissionNode[];
 }
 
+// 只放开这几个菜单标识（取路由 name / 目录 index），其余菜单会被过滤掉
+const MOCK_ALLOWED_MENUS: MenuPermissionNode[] = [
+  { name: "dashboard" }, // 仪表盘
+  { name: "configuration_menuConfig" }, // 配置 / 菜单配置
+  { name: "equipmentAsset_home" }, // 设备与资产
+  { name: "energyPower_home" }, // 能源与供电
+];
+
 export const fetchMockMenuPermissions = (username?: string) => {
-  // "*" 通配：不做权限过滤，全部菜单放开；接真实接口后按账号返回标识即可
-  return Promise.resolve({ code: 200, data: [{ name: "*" }] });
+  // 接真实接口后按账号返回标识即可；返回 [{ name: "*" }] 则恢复为全部放开
+  return Promise.resolve({ code: 200, data: MOCK_ALLOWED_MENUS });
+  // return Promise.resolve({ code: 200, data: [{ name: "*" }] });
 };
 
 // export const fetchData = () => {

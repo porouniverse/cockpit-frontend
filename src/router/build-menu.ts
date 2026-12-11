@@ -14,7 +14,6 @@ const buildLeaf = (route: RouteRecordRaw): MenuItem => ({
 
 // 模块 → 菜单节点，目录可以无限嵌套
 const buildMenuItem = (mod: MenuModule): MenuItem => {
-  console.log("mod  ----->  ", mod);
   const children = [
     ...(mod.routes ?? []).map(buildLeaf),
     ...(mod.children ?? [])

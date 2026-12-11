@@ -2,11 +2,10 @@ import { defineStore } from "pinia";
 import { MenuItem } from "@/types/menu";
 import { fetchMockMenuPermissions } from "@/api/text";
 import type { MenuPermissionNode } from "@/api/text";
+import { faccockpitMenuPage } from "@/api/menu";
 
 // 接口给的是标识，本地是完整菜单，按标识过滤出可显示的菜单
 const filterMenus = (menus: MenuItem[], allowed: string[]): MenuItem[] => {
-  console.log("menus  ----->  ", menus);
-  console.log("allowed  ----->  ", allowed);
   if (allowed.includes("*")) return menus;
   const result: MenuItem[] = [];
   menus.forEach((item) => {
@@ -77,13 +76,22 @@ export const useMenuStore = defineStore("menu", {
     // 按接口返回的菜单标识过滤本地菜单
     setVisibleByIds(ids: string[]) {
       this.list = filterMenus(this.source, ids);
-      console.log("this.list  ----->  ", this.list);
     },
     // 获取当前账号可查看的菜单，返回哪些就渲染哪些
     async loadMenus(username?: string) {
       const res = await fetchMockMenuPermissions(username);
-      console.log("res  ----->  ", res);
-      if (res.code === 200) {
+      const res1 = await faccockpitMenuPage({});
+      console.log("res1  ----->  ", res1);
+      const menuslist = (res1.data?.list ?? [])
+        .filter((item: any) => item.menuType === "PAGE")
+        .map((item: any) => ({ name: item.routeName }));
+      this.setVisibleByIds(menuslist);
+      console.log("menuslist  ----->  ", menuslist);
+      if (menuslist.length > 0) {
+        this.setVisibleByIds(collectLeafNames(res.data));
+      }
+
+      if (menuslist.length > 0) {
         this.setVisibleByIds(collectLeafNames(res.data));
       }
     },
