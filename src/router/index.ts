@@ -49,7 +49,7 @@ const routes: RouteRecordRaw[] = [
     component: Home,
     children: collectRoutes(menuModules),
   },
-  { path: "/index.html", redirect: "/login" }, // ← 测试本地dist
+  { path: "/dist/index.html", redirect: "/login" }, // ← 测试本地dist
   ...standalone,
   { path: "/:path(.*)", redirect: "/404" },
 ];
