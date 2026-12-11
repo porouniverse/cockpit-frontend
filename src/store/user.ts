@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { fetchPermissionPage } from "@/api/login";
+import { clearSession } from "@/https/unauthorized";
 
 export interface UserInfo {
   id: number;
@@ -65,9 +66,8 @@ export const useUserStore = defineStore("user", {
       this.info = null;
       this.token = "";
 
-      localStorage.removeItem(USER_KEY);
-      localStorage.removeItem("token");
-      localStorage.removeItem("vuems_name");
+      // 与 http 层共用一处清态逻辑，避免漏清某个键导致"看着已登录、其实已失效"
+      clearSession();
     },
     async getpermissions() {
       const res: any = await fetchPermissionPage({});

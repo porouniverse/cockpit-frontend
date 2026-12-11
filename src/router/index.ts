@@ -9,6 +9,7 @@ import "nprogress/nprogress.css";
 import { ElMessage } from "element-plus";
 import Home from "../views/home.vue";
 import standalone from "./standalone";
+import { registerUnauthorizedHandler } from "../https/unauthorized";
 import { useMenuStore, type MenuRouteDef } from "../store/menu";
 import { useUserStore } from "../store/user";
 
@@ -43,6 +44,22 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+// 登录态失效统一走客户端跳转：不再整页刷新（整页刷新会重跑 main.ts 的请求，
+// token 未清就会陷入"请求 401 → 重载 → 再请求"的死循环）。
+registerUnauthorizedHandler(() => {
+  // 清内存态：菜单与用户信息一起失效，否则页面还会按旧权限继续渲染
+  try {
+    useMenuStore().reset();
+    const userStore = useUserStore();
+    if (userStore.token || userStore.info) userStore.clearLogin();
+  } catch (e) {
+    // pinia 尚未就绪（极早期 401）：只做跳转
+  }
+  if (router.currentRoute.value.path !== "/login") {
+    router.replace("/login").catch(() => {});
+  }
 });
 
 // 未登录也可访问的独立页面（登录/注册/重置密码/404）
@@ -92,17 +109,26 @@ export const ensureMenusReady = () => {
 router.beforeEach(async (to, from, next) => {
   NProgress.start();
   const hasToken = !!localStorage.getItem("token");
+  const isPublic = publicPaths.includes(to.path);
 
   // 没 token 一律弹回登录页，避免停留在无数据的受保护页面
-  if (!hasToken && !publicPaths.includes(to.path)) {
+  if (!hasToken && !isPublic) {
     NProgress.done();
     return next("/login");
   }
 
   const menuStore = useMenuStore();
 
-  if (hasToken) {
+  // 只有受保护页面才需要「菜单 + 动态路由」。登录页/404 不做菜单请求：
+  // token 失效时若在这里也请求，会和 401 处理互相点火，形成整页刷新死循环。
+  if (hasToken && !isPublic) {
     await ensureMenusReady();
+
+    // ensureMenusReady 期间可能已因 401 被清掉登录态，直接交给登录页，不再继续解析
+    if (!localStorage.getItem("token")) {
+      return next("/login");
+    }
+
     // 动态路由在首次导航之后才注册：目标若已落进 404，按新路由重新解析。
     // 必须确认该 path 真的已注册，否则会反复重定向到同一地址（Infinite redirect）
     if (

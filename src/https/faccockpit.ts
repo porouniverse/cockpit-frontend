@@ -6,6 +6,7 @@ import axios, {
 } from "axios";
 import { ElMessage } from "element-plus";
 import { faccockpit_BASE_URL } from "@/config";
+import { notifyUnauthorized } from "./unauthorized";
 
 const service: AxiosInstance = axios.create({
   baseURL: faccockpit_BASE_URL,
@@ -49,9 +50,9 @@ service.interceptors.response.use(
       const message = res.message || "请求失败";
       ElMessage.error(message);
 
-      if (res.code === 401) {
-        localStorage.removeItem("vuems_name");
-        window.location.href = "/login";
+      // 后端业务码 40101 会以 HTTP 401 返回，这里只是兜底：把 401/40101 都交给统一出口
+      if (res.code === 401 || res.code === 40101) {
+        notifyUnauthorized();
       }
       return Promise.reject(new Error(message));
     }
@@ -96,8 +97,7 @@ service.interceptors.response.use(
 
     // 登录接口自身的 401 是账号密码错误，不能清登录态、不能跳登录页
     if (status === 401 && !isLogin) {
-      localStorage.removeItem("vuems_name");
-      window.location.href = "/login";
+      notifyUnauthorized();
     }
 
     ElMessage.error(message);

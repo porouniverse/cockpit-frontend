@@ -6,6 +6,7 @@ import axios, {
 } from "axios";
 import { ElMessage } from "element-plus";
 import { serviceOne_BASE_URL } from "@/config";
+import { notifyUnauthorized } from "./unauthorized";
 
 const service: AxiosInstance = axios.create({
   baseURL: serviceOne_BASE_URL,
@@ -52,8 +53,7 @@ service.interceptors.response.use(
       ElMessage.error(res.msg || "请求失败");
 
       if (res.code === 401) {
-        localStorage.removeItem("vuems_name");
-        window.location.href = "/#/login";
+        notifyUnauthorized();
       }
       return Promise.reject(new Error(res.msg || "Error"));
     }
@@ -69,8 +69,7 @@ service.interceptors.response.use(
     switch (status) {
       case 401:
         message = "登录已过期，请重新登录";
-        localStorage.removeItem("vuems_name");
-        // window.location.href = "/#/login";
+        notifyUnauthorized();
         break;
       case 403:
         message = "没有权限访问";
