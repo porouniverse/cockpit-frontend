@@ -686,12 +686,19 @@ load();
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  /* 查询区整体靠右，与下方工具栏/分页条的右边缘对齐 */
+  justify-content: flex-end;
   gap: 6px 4px;
 }
 
 .menu-search :deep(.el-form-item) {
   margin-bottom: 0;
   margin-right: 8px;
+}
+
+/* 靠右后末项不能残留右外边距，否则与容器右边缘差 8px */
+.menu-search :deep(.el-form-item:last-child) {
+  margin-right: 0;
 }
 
 .menu-search__input {

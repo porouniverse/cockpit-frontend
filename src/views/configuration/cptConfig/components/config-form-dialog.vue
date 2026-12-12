@@ -6,7 +6,7 @@
         ? t('cptConfig.dialog.createTitle')
         : t('cptConfig.dialog.editTitle')
     "
-    width="620px"
+    width="85%"
     class="cpt-form-dialog"
     :close-on-click-modal="false"
     @closed="handleClosed"
