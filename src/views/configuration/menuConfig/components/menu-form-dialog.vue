@@ -6,8 +6,8 @@
         ? t('menuConfig.form.editTitle')
         : t('menuConfig.form.createTitle')
     "
-    width="760px"
-    top="6vh"
+    width="85%"
+    top="10vh"
     append-to-body
     destroy-on-close
     :close-on-click-modal="false"
