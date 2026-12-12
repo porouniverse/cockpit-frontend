@@ -2,16 +2,15 @@ import {
   createRouter,
   createWebHistory,
   RouteRecordRaw,
-  START_LOCATION,
 } from "vue-router";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { ElMessage } from "element-plus";
 import Home from "../views/home.vue";
 import standalone from "./standalone";
 import { registerUnauthorizedHandler } from "../https/unauthorized";
-import { useMenuStore, type MenuRouteDef } from "../store/menu";
+import { useMenuStore } from "../store/menu";
 import { useUserStore } from "../store/user";
+import type { MenuRouteDef } from "../types/menu";
 
 // 动态菜单页的组件映射：接口 componentPath → views 下的真实组件
 const viewLoaders = import.meta.glob("../views/**/*.vue");
@@ -67,8 +66,7 @@ const publicPaths = standalone.map((route) => route.path);
 
 // 菜单页路由按接口数据注册；每次菜单重新加载后都可安全再调（按 path 去重）
 const registerMenuRoutes = (defs: MenuRouteDef[]) => {
-  // 已被占用的路径（独立页、先注册的菜单）不再重复注册：
-  // 同父级同 path 的新记录会被插到旧记录前面，后来的会覆盖先到的
+  // 已被占用的路径（独立页、先注册的菜单）不再重复注册
   const existingPaths = new Set(router.getRoutes().map((r) => r.path));
   defs.forEach((def) => {
     if (existingPaths.has(def.path)) return;
@@ -80,8 +78,14 @@ const registerMenuRoutes = (defs: MenuRouteDef[]) => {
     router.addRoute("Home", {
       path: def.path,
       name,
-      component: resolveView(def.componentPath),
-      meta: { title: def.title },
+      component: resolveView(def.component),
+      meta: {
+        title: def.title,
+        // keepAlive 目前只在 meta 里透传：home.vue 的 <keep-alive> 还没打开，
+        // 等真正要做标签页缓存时再用，别让这行看起来像已生效
+        keepAlive: def.keepAlive === 1,
+        permissionCode: def.permissionCode ?? null,
+      },
     });
     existingPaths.add(def.path);
   });
@@ -140,30 +144,22 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  // 根路径落到第一个菜单页
+  // 根路径落到后端给的落地页
   if (to.path === "/") return next(menuStore.firstPath);
 
-  // 只约束菜单路由；登录/注册/404 等 standalone 页面不参与
-  const isMenuRoute = menuStore.menuPaths.includes(to.path);
-  // 权限第一步：超级管理员菜单全部开放；其余账号暂沿用菜单白名单
-  const userStore = useUserStore();
-  const canAccess =
-    userStore.superAdmin || menuStore.allowedPaths.includes(to.path);
-  if (!isMenuRoute || canAccess) {
-    return next();
-  }
+  // 菜单路由：服务端已按权限过滤，出现在 routes 里就说明"这个人能看"
+  if (menuStore.menuPaths.includes(to.path)) return next();
 
-  // 不在接口白名单：提示并停留在当前页面
-  ElMessage.warning("无权限访问该页面");
-  if (from === START_LOCATION) {
-    // 刷新或直接输地址进入时没有「当前页」，退到第一个有权限的菜单
-    const fallback = menuStore.allowedPaths.includes(menuStore.firstPath)
-      ? menuStore.firstPath
-      : "/404";
-    return next(fallback);
+  // 独立页（登录/注册/重置密码/404）由 standalone 声明，不参与菜单判定
+  if (isPublic) return next();
+
+  // 剩下的情况：要么是上一个账号残留的动态路由，要么是手输了一个没有权限的地址。
+  // 统一落 404 —— 不提示"无权限"，避免泄露"这个页面存在但你看不到"。
+  if (from.path === to.path) {
+    NProgress.done();
+    return next(false);
   }
-  NProgress.done();
-  next(false);
+  return next("/404");
 });
 
 router.afterEach(() => {

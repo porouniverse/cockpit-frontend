@@ -146,18 +146,12 @@
           prop="permissionCode"
           class="is-full"
         >
+          <!-- 目录是纯分组：可访问性由"剪枝后还有没有子页面"决定，不允许配权限码（后端同样会拒） -->
           <el-input
             v-model="form.permissionCode"
+            :disabled="isDir"
             :placeholder="t('menuConfig.form.permissionCodePlaceholder')"
             maxlength="128"
-          />
-        </el-form-item>
-
-        <el-form-item :label="t('menuConfig.form.isHide')" prop="isHide">
-          <el-switch
-            v-model="form.isHide"
-            :active-value="1"
-            :inactive-value="0"
           />
         </el-form-item>
 
@@ -251,7 +245,6 @@ interface MenuFormState {
   componentPath: string | null;
   icon: string | null;
   permissionCode: string | null;
-  isHide: number;
   keepAlive: number;
   sortOrder: number;
   remark: string | null;
@@ -267,7 +260,6 @@ const emptyForm = (): MenuFormState => ({
   componentPath: null,
   icon: null,
   permissionCode: null,
-  isHide: 0,
   keepAlive: 0,
   sortOrder: 10,
   remark: null,
@@ -316,6 +308,28 @@ const rules = computed<FormRules>(() => ({
   ],
   routePath: [
     { required: true, message: t("menuConfig.form.rulePathRequired"), trigger: "blur" },
+    {
+      // 与后端 CptFrontendMenuRules.ROUTE_PATH_REGEX 逐字一致：单段、绝对、无参数
+      pattern: /^\/[A-Za-z0-9_-]+$/,
+      message: t("menuConfig.form.rulePathPattern"),
+      trigger: "blur",
+    },
+  ],
+  componentPath: [
+    {
+      validator: (_rule: any, value: string, callback: (error?: Error) => void) => {
+        if (isDir.value) return callback();
+        const text = (value || "").trim();
+        if (!text) {
+          return callback(new Error(t("menuConfig.form.ruleComponentRequired")));
+        }
+        if (!/^\/views\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(text)) {
+          return callback(new Error(t("menuConfig.form.ruleComponentPattern")));
+        }
+        return callback();
+      },
+      trigger: "blur",
+    },
   ],
   routeName: [
     { required: true, message: t("menuConfig.form.ruleRouteNameRequired"), trigger: "blur" },
@@ -336,11 +350,12 @@ const rules = computed<FormRules>(() => ({
   sortOrder: [{ required: true, message: t("menuConfig.form.ruleTypeRequired"), trigger: "change" }],
 }));
 
-// 目录不需要组件路径与页面缓存
+// 目录不需要组件路径与页面缓存，也不允许配权限码（后端 CHECK 同样禁止）
 watch(isDir, (value) => {
   if (value) {
     form.componentPath = null;
     form.keepAlive = 0;
+    form.permissionCode = null;
   }
 });
 
@@ -380,8 +395,7 @@ const buildPayload = (): CptFrontendMenuCreatePayload => ({
   routeName: form.routeName.trim(),
   componentPath: isDir.value ? null : toNullable(form.componentPath),
   icon: toNullable(form.icon),
-  permissionCode: toNullable(form.permissionCode),
-  isHide: form.isHide,
+  permissionCode: isDir.value ? null : toNullable(form.permissionCode),
   keepAlive: isDir.value ? 0 : form.keepAlive,
   sortOrder: form.sortOrder,
   remark: toNullable(form.remark),
@@ -445,7 +459,6 @@ watch(
         componentPath: row.componentPath,
         icon: row.icon,
         permissionCode: row.permissionCode,
-        isHide: row.isHide,
         keepAlive: row.keepAlive,
         sortOrder: row.sortOrder,
         remark: row.remark,

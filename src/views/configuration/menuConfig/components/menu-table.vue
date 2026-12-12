@@ -182,16 +182,6 @@
           align="center"
         />
         <el-table-column
-          prop="isHide"
-          :label="t('menuConfig.column.isHide')"
-          width="64"
-          align="center"
-        >
-          <template #default="{ row }">
-            {{ row.isHide ? t("menuConfig.bool.yes") : t("menuConfig.bool.no") }}
-          </template>
-        </el-table-column>
-        <el-table-column
           prop="keepAlive"
           :label="t('menuConfig.column.keepAlive')"
           width="64"

@@ -93,7 +93,6 @@ export interface CptFrontendMenuVO {
   componentPath: string | null;
   icon: string | null;
   permissionCode: string | null;
-  isHide: number;
   keepAlive: number;
   sortOrder: number;
   remark: string | null;
@@ -121,7 +120,6 @@ export interface CptFrontendMenuQuery {
   componentPath?: string | null;
   icon?: string | null;
   permissionCode?: string | null;
-  isHide?: number | null;
   keepAlive?: number | null;
   sortOrder?: number | null;
   remark?: string | null;
@@ -145,7 +143,6 @@ export interface CptFrontendMenuCreatePayload {
   componentPath: string | null;
   icon: string | null;
   permissionCode: string | null;
-  isHide: number;
   keepAlive: number;
   sortOrder: number;
   remark: string | null;

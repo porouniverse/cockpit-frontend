@@ -1,6 +1,5 @@
 // 侧边栏菜单文案模块
-// key = 菜单 id：目录取模块 index，菜单页取路由 name（见 router/build-menu.ts）
-// 语言包里没有的 id 会在 sidebar-item 里回退成菜单配置里的 title
+// key = 后端下发的 routeName（DIR/PAGE 都有）：语言包里没有的 key 会在 sidebar-item 里回退成菜单 title
 export default {
   "zh-CN": {
     dashboard: "运营总览",

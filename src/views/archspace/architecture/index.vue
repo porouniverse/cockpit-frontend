@@ -3,10 +3,10 @@ import { onMounted, watch } from "vue";
 import { chart } from "./mixin/chart";
 import { useThemeStore } from "@/store/theme"; //日夜切换
 import { useECharts } from "@/hooks/useECharts";
-const themeStore = useThemeStore();
 import facLayout from "@/components/fac-layout.vue";
 import FacCard from "@/components/fac-card.vue";
 import FacTable from "@/components/module/fac-table.vue";
+const themeStore = useThemeStore();
 const inspectionData = [
   {
     item: "结构梁柱巡检",

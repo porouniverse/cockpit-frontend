@@ -1,26 +1,58 @@
-import { RouteRecordRaw } from 'vue-router';
+/**
+ * 导航相关类型。
+ *
+ * 数据来源只有一处：`GET /api/v1/auth/menus`（后端已按权限过滤、剪空目录、拼好完整路径）。
+ * 前端不再维护"模块 → 菜单"的静态描述，`router/modules/*` 那套已删除。
+ */
 
-// 菜单节点类型：menu = 可点击的菜单页；directory = 不可点击的目录（分组）
-export type MenuType = 'menu' | 'directory';
+/** 侧边栏节点类型：directory = 不可点击的分组，menu = 可跳转的页面 */
+export type MenuNodeType = "directory" | "menu";
 
-// 每个 modules/*.ts 导出的菜单模块
-export interface MenuModule {
-    enabled?: boolean; // 为 true 才会被 index.ts 收集，未完成的文件保持 false/不填
-    order?: number; // 菜单排序
-    type?: MenuType; // directory 目录，menu 菜单页；不填时按是否有子节点推断
-    title?: string; // 分组标题；不填视为叶子菜单，直接用路由 meta.title
-    icon?: string; // 菜单图标
-    index?: string; // 分组唯一标识
-    routes?: RouteRecordRaw[]; // 本层菜单页
-    children?: MenuModule[]; // 下一层目录，可继续嵌套任意层
+/** 侧边栏渲染用的节点（由后端 menus 映射而来） */
+export interface MenuItem {
+  /** 菜单编码，列表 key */
+  id: string;
+  title: string;
+  /** 完整路径；`el-sub-menu` 也用它做唯一 index（DIR 没有路由，但有路径段） */
+  index: string;
+  icon?: string;
+  type: MenuNodeType;
+  children?: MenuItem[];
 }
 
-// 侧边栏渲染用的菜单项
-export interface MenuItem {
-    id: string;
-    title: string;
-    index: string;
-    icon?: string;
-    type: MenuType;
-    children?: MenuItem[];
+/** 动态路由定义：只对应 PAGE，后端已拼好绝对路径 */
+export interface MenuRouteDef {
+  path: string;
+  /** vue-router name，全局唯一 */
+  name: string;
+  /** 写入 route.meta.title */
+  title: string;
+  /** 组件路径，如 /views/system/user（views/ 段不可省） */
+  component: string;
+  /** 1=页面缓存；前端暂未接 keep-alive 时可忽略 */
+  keepAlive?: number;
+  /** 可见所需权限码；null=登录即可见 */
+  permissionCode?: string | null;
+}
+
+/** 后端原始节点：type 为 DIR / PAGE */
+export interface ApiMenuNode {
+  menuCode: string;
+  /** 路由名（全局唯一）；DIR 也下发，前端用它做 i18n key */
+  routeName: string;
+  title: string;
+  fullPath: string;
+  icon: string | null;
+  type: "DIR" | "PAGE";
+  children: ApiMenuNode[];
+}
+
+/** `GET /v1/auth/menus` 的 data */
+export interface AuthMenusPayload {
+  /** 权限签名：superAdmin + 排序后的权限码哈希，可用于判断「这份结论还能不能用」 */
+  signature: string;
+  /** 登录后默认落地页；一个可见页面都没有时为 null */
+  homePath: string | null;
+  menus: ApiMenuNode[];
+  routes: MenuRouteDef[];
 }

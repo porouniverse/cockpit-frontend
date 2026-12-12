@@ -69,19 +69,30 @@ export const useUserStore = defineStore("user", {
       // 与 http 层共用一处清态逻辑，避免漏清某个键导致"看着已登录、其实已失效"
       clearSession();
     },
+    /**
+     * 刷新按钮级权限（`/v1/auth/profile`）。
+     *
+     * profile 与登录响应同源（后端都是 `AuthzSnapshot`），返回 user / superAdmin / roles / permissions，
+     * 所以结果必须合并回 `info` 并重新持久化 —— 否则"改了角色授权 → 刷新页面"时，
+     * `usePermission().has()` 读到的还是登录当时的旧集合，必须退出重登才生效。
+     */
     async getpermissions() {
       const res: any = await fetchPermissionPage({});
-      this.permissionslist = res.data?.permissions ?? [];
-      console.log("this.permissionslist  ----->  ", this.permissionslist);
-      // const rows: MenuRow[] = (res.data?.list ?? [])
-      //   .filter((row: MenuRow) => row.isHide !== 1)
-      //   .sort(
-      //     (a: MenuRow, b: MenuRow) =>
-      //       a.sortOrder - b.sortOrder || a.menuName.localeCompare(b.menuName),
-      //   );
-      // this.list = buildMenuTree(rows, buildPathResolver(rows));
-      // this.routes = buildRouteDefs(this.list, rows);
-      // this.loaded = true;
+      const profile = res?.data;
+      if (!profile) return;
+
+      if (this.info) {
+        this.info = {
+          ...this.info,
+          user: profile.user ?? this.info.user,
+          superAdmin: profile.superAdmin ?? this.info.superAdmin,
+          roles: profile.roles ?? [],
+          permissions: profile.permissions ?? [],
+        };
+        localStorage.setItem(USER_KEY, JSON.stringify(this.info));
+      }
+      // 保留旧字段：仍有页面在读 permissionslist，统一成 profile 的权限码
+      this.permissionslist = profile.permissions ?? [];
     },
   },
 });

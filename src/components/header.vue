@@ -172,6 +172,7 @@ import { useSidebarStore } from "../store/sidebar";
 import { useLayoutStore } from "../store/layout";
 import { useThemeStore } from "../store/theme";
 import { useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
 // import imgurl from "../assets/img/img.jpg";
 import { useTranslate } from "@/hooks/useTranslate";
 import { useUserStore } from "@/store/user";
@@ -230,13 +231,21 @@ const handleCommand = async (command: string) => {
     console.log("res  ----->  ", res);
     if (res.code == 0 && res.message == "ok") {
       userStore.clearLogin();
-      // 清掉接口菜单，下次登录重新按账号拉取
+      // 清掉内存里的导航，下次登录按新账号重新拉取。
+      // 已注册的动态路由不摘：守卫只放行 menuPaths 里的路径，
+      // 残留路由既进不去也不会出现在侧边栏（换账号不会串菜单）。
       useMenuStore().reset();
       localStorage.removeItem("theme-mode");
       router.push("/login");
     }
   } else if (command == "user") {
-    router.push("/ucenter");
+    // 个人中心的真实路径由后端拼（当前是 /extra/ucenter），不能硬编码成 /ucenter
+    const path = useMenuStore().pathOfRouteName("ucenter");
+    if (path) {
+      router.push(path);
+    } else {
+      ElMessage.warning("当前账号没有个人中心菜单");
+    }
   }
 };
 

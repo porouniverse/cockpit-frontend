@@ -9,8 +9,18 @@ export interface ThemeOrigin {
   y: number;
 }
 
-// 注意：较新的 TS lib.dom 已内置 Document.startViewTransition 与 ViewTransition 类型，
-// 无需再自定义声明；旧 lib 下若报错，可把下面的 typeof 判断保留即可，类型由 lib 提供。
+// View Transition API 的本地结构化声明：当前工程 tsconfig 的 lib 是 ["ESNext","DOM"]，
+// 旧版 TypeScript 的 lib.dom 里没有 Document.startViewTransition，直接调用会 TS2339。
+// 这里只声明用到的最小面，既能在旧 lib 下编译，也不与新版 lib 的内置类型冲突。
+interface ViewTransitionLike {
+  readonly finished: Promise<void>;
+  readonly ready: Promise<void>;
+  readonly updateCallbackDone: Promise<void>;
+  skipTransition(): void;
+}
+type StartViewTransitionFn = (
+  callback: () => void | Promise<void>,
+) => ViewTransitionLike;
 
 // 正在播放的过渡帘幕；播放期间再次切换则直接切主题
 let veilEl: HTMLElement | null = null;
@@ -61,7 +71,9 @@ export const useThemeStore = defineStore("theme", {
         this.mode = mode;
         this.applyMode(mode);
       };
-      const doc = document;
+      const doc = document as Document & {
+        startViewTransition?: StartViewTransitionFn;
+      };
       const startViewTransition =
         typeof doc.startViewTransition === "function"
           ? doc.startViewTransition.bind(doc)

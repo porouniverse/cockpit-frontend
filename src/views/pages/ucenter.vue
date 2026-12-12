@@ -128,8 +128,8 @@ import TabsComp from "../element/tabs.vue";
 import { fetchRealtimeData, fetchdppmUpData } from "@/api/text";
 import { cloneDeep } from "lodash-es";
 import dayjs from "@/utils/dayjs";
-const name = localStorage.getItem("vuems_name");
 import { getDynamicImage } from "@/utils/getreturnimg";
+const name = localStorage.getItem("vuems_name");
 const form = reactive({
   new1: "",
   new: "",
