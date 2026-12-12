@@ -8,6 +8,7 @@
     "
     width="85%"
     top="10vh"
+    class="cpt-form-dialog"
     append-to-body
     destroy-on-close
     :close-on-click-modal="false"

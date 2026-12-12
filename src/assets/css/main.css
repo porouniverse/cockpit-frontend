@@ -29,6 +29,14 @@ i {
 	background-color: var(--el-table-header-bg-color, #f5f7fa) !important;
 }
 
+/* 新增/编辑类表单弹窗：默认 --el-border-radius-small(2px) 过于锐利，统一给小圆角。
+   注意：main.css 由 App.vue @import，在 main.ts 中 App 早于 element-plus/dist/index.css 引入，
+   打包/注入顺序反而在 element-plus 之前；同名变量同特异性时后来者胜，
+   故必须用 .el-dialog.cpt-form-dialog 提高特异性，否则规则静默失效（仍为 2px）。 */
+.el-dialog.cpt-form-dialog {
+	--el-dialog-border-radius: 12px;
+}
+
 .plugins-tips {
 	padding: 20px 10px;
 	margin-bottom: 20px;
