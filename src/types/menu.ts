@@ -49,7 +49,7 @@ export interface ApiMenuNode {
 
 /** `GET /v1/auth/menus` 的 data */
 export interface AuthMenusPayload {
-  /** 权限签名：superAdmin + 排序后的权限码哈希，可用于判断「这份结论还能不能用」 */
+  /** 导航签名：superAdmin + 排序后的权限码 + 菜单表版本因子；未变等价于"权限与菜单都没动过" */
   signature: string;
   /** 登录后默认落地页；一个可见页面都没有时为 null */
   homePath: string | null;
